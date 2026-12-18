@@ -23,6 +23,7 @@ export default function AdminDashboardPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   async function load() {
     if (!supabase) { setError("Supabase environment variables are missing."); return; }
@@ -64,6 +65,21 @@ export default function AdminDashboardPage() {
   }
 
   function newItem() { setSelected(null); setDraft(blankItem); setMessage(""); setError(""); }
+
+  async function uploadProductPhoto(file?: File) {
+    if (!supabase || !file) return;
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) { setError("Choose a JPG, PNG or WebP image."); return; }
+    if (file.size > 5 * 1024 * 1024) { setError("Image must be 5 MB or smaller."); return; }
+    setUploading(true); setError(""); setMessage("");
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+    const path = `menu/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("menu-photos").upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
+    if (uploadError) { setUploading(false); setError(`Photo upload failed: ${uploadError.message}`); return; }
+    const { data } = supabase.storage.from("menu-photos").getPublicUrl(path);
+    setDraft(current => ({ ...current, image_url: data.publicUrl }));
+    setUploading(false); setMessage("Photo uploaded. Save the product to publish the image.");
+  }
 
   async function saveItem(event: FormEvent) {
     event.preventDefault();
@@ -120,9 +136,9 @@ export default function AdminDashboardPage() {
           <div className="admin-two-col"><label>Price (SAR)<input type="number" min="0" step="0.01" required value={draft.price_sar} onChange={e=>setDraft({...draft,price_sar:e.target.value})}/></label><label>Display order<input type="number" value={draft.sort_order} onChange={e=>setDraft({...draft,sort_order:e.target.value})}/></label></div>
           <label>Description (English)<textarea rows={2} value={draft.description_en} onChange={e=>setDraft({...draft,description_en:e.target.value})}/></label>
           <label>الوصف (العربية)<textarea rows={2} dir="rtl" value={draft.description_ar} onChange={e=>setDraft({...draft,description_ar:e.target.value})}/></label>
-          <label>Image URL <input type="url" placeholder="https://…" value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})}/><small>Image upload will be added with a secured storage setup.</small></label>
+          <label>Product photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || busy} onChange={e=>uploadProductPhoto(e.target.files?.[0])}/><small>Upload JPG, PNG or WebP · Maximum 5 MB. The photo is stored in Supabase.</small></label>{draft.image_url && <div className="admin-photo-preview"><img src={draft.image_url} alt="Product preview"/><button type="button" className="admin-text-button" onClick={()=>setDraft({...draft,image_url:""})}>Remove photo</button></div>}<label>Or paste an image URL <input type="url" placeholder="https://…" value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})}/></label>
           <label className="admin-check"><input type="checkbox" checked={draft.is_available} onChange={e=>setDraft({...draft,is_available:e.target.checked})}/> Available on customer menu</label>
-          <button className="admin-primary" disabled={busy}>{busy ? "Saving…" : selected ? "Save changes" : "Create product"}</button>
+          <button className="admin-primary" disabled={busy}>{busy ? "Saving…" : uploading ? "Uploading photo…" : selected ? "Save changes" : "Create product"}</button>
         </form>
         <div className="admin-category-box"><h3>Add category</h3><form onSubmit={addCategory} className="admin-form"><label>Category name (English)<input value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})} required/></label><label>اسم القسم (العربية)<input dir="rtl" value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})} required/></label><button className="admin-outline" disabled={busy}>＋ Create category</button></form></div>
       </div>
