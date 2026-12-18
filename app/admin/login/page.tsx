@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import "./admin.css";
+import "../admin.css";
 
 export default function AdminLoginPage() {
   const router = useRouter();
