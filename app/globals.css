@@ -130,3 +130,39 @@ footer{background:var(--forest);color:var(--cream)}
   .site .hero-meta{margin-top:16px;}
   .site .hero-stamp{width:76px;height:76px;}
 }
+
+
+/* Compact the complete homepage top area, especially on phones */
+@media(max-width:700px){
+  .site .topline{height:22px;padding:0 4%;font-size:7px;letter-spacing:.6px}
+  .site .topline span:nth-child(2){display:none}
+  .site .header{height:56px;padding:0 4%;gap:8px}
+  .site .header .brand{gap:7px}
+  .site .header .brand-logo-image{width:30px;height:30px;flex-basis:30px;padding:2px}
+  .site .header .brand-mark{font-size:27px}
+  .site .header .brand-name{font-size:9px;letter-spacing:1px;line-height:1.2}
+  .site .header .brand-name small{font-size:8px;margin-top:2px}
+  .site .header .language{padding:6px 8px;font-size:9px;gap:5px}
+  .site .hero{min-height:190px;padding:18px 6%;align-items:center}
+  .site .hero-content{max-width:75%}
+  .site .eyebrow{font-size:8px;letter-spacing:1.5px;gap:7px}
+  .site .eyebrow span{width:16px}
+  .site .hero h1{font-size:clamp(29px,7.5vw,36px);line-height:1;margin:8px 0 7px;letter-spacing:-1px}
+  .site .hero p{font-size:10px;line-height:1.45;margin:0 0 9px;max-width:250px}
+  .site .primary-link{padding:8px 10px;gap:8px;font-size:9px}
+  .site .primary-link svg{width:13px;height:13px}
+  .site .hero-meta{display:none}
+  .site .hero-stamp{width:56px;height:56px;right:5%;bottom:7%;font-size:5px;letter-spacing:1px;gap:3px}
+  .site .hero-stamp b{font-size:10px}
+  .site .hero:after{right:-18%;top:25%;width:65%;height:65%;opacity:.5}
+  .site .order-strip a{min-height:38px;padding:8px 5px;gap:6px;font-size:9px}
+  .site .order-strip svg{width:13px;height:13px}
+  .site .menu-intro{padding:18px 12px 10px}
+  .site .menu-intro>span{font-size:8px;letter-spacing:1.5px}
+  .site .menu-intro h1{font-size:29px;margin:5px 0}
+  .site .menu-intro p{font-size:10px;margin:4px 0}
+  .site .order-mode{padding:9px 8px;gap:6px}
+  .site .order-mode button{padding:7px 11px;font-size:10px}
+  .site .category-tabs{padding:7px 4% 12px;gap:6px}
+  .site .category-tabs button{padding:7px 10px;font-size:10px}
+}
