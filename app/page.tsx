@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { ArrowUpRight, Clock3, MapPin, Phone, Instagram, Languages, ShoppingBag } from "lucide-react";
 
 const copy = {
@@ -32,8 +33,12 @@ const copy = {
   },
 };
 
+type Brand = { restaurant_name_en:string; restaurant_name_ar:string; tagline_en:string; tagline_ar:string; phone:string; address_en:string; address_ar:string; logo_url:string|null; cover_url:string|null; primary_color:string; accent_color:string; instagram_url:string; tiktok_url:string; maps_url:string; review_url:string };
+const brandDefaults:Brand={restaurant_name_en:"ASIL AL TAWOOK",restaurant_name_ar:"أصيل الطاووق",tagline_en:"Flame-grilled, full of flavour, made fresh for you.",tagline_ar:"مشوي على اللهب، غني بالنكهة، ومحضّر طازجاً لك.",phone:"0533276688",address_en:"Jeddah, Saudi Arabia",address_ar:"جدة، المملكة العربية السعودية",logo_url:null,cover_url:null,primary_color:"#17452F",accent_color:"#D4AF37",instagram_url:"https://www.instagram.com/asalaltawooq",tiktok_url:"https://www.tiktok.com/@asil.al.tawooq",maps_url:"https://maps.app.goo.gl/XCGkHxkyYXeAD3Fe6",review_url:""};
 export default function Home() {
   const [locale, setLocale] = useState<"en" | "ar">("en");
+  const [brand,setBrand]=useState<Brand>(brandDefaults);
+  useEffect(()=>{supabase?.from("restaurant_branding").select("*").eq("id",true).maybeSingle().then(({data})=>{if(data)setBrand({...brandDefaults,...data});});},[]);
   const t = copy[locale];
   const rtl = locale === "ar";
 
@@ -42,21 +47,21 @@ export default function Home() {
       <div className="topline"><span>ASIL AL TAWOOK</span><span>JEDDAH · SAUDI ARABIA</span></div>
       <header className="header">
         <a className="brand" href="/" aria-label="ASIL AL TAWOOK home">
-          <span className="brand-mark">A<span>.</span></span>
-          <span className="brand-name">ASIL <b>AL TAWOOK</b><small>أصيل الطاووق</small></span>
+          {brand.logo_url ? <img className="brand-logo-image" src={brand.logo_url} alt={brand.restaurant_name_en}/> : <span className="brand-mark">A<span>.</span></span>}
+          <span className="brand-name">{brand.restaurant_name_en}<small>{brand.restaurant_name_ar}</small></span>
         </a>
         <nav className="nav"><a href="/menu">{t.menu}</a><a href="#contact">{t.contact}</a></nav>
         <button className="language" onClick={() => setLocale(rtl ? "en" : "ar")}><Languages size={16}/>{rtl ? "English" : "العربية"}</button>
       </header>
 
-      <section className="hero">
+      <section className="hero" style={{backgroundImage:brand.cover_url ? 'linear-gradient(90deg,rgba(15,15,13,.78),rgba(15,15,13,.35)),url("'+brand.cover_url+'")' : undefined, backgroundSize:"cover",backgroundPosition:"center"} }>
         <div className="hero-shade"/>
         <div className="hero-content">
           <div className="eyebrow"><span/> {t.eyebrow}</div>
           <h1>{t.title.split("\n").map((line, i) => <span key={i}>{line}</span>)}</h1>
-          <p>{t.subtitle}</p>
+          <p>{locale==="ar" ? brand.tagline_ar : brand.tagline_en}</p>
           <a className="primary-link" href="#menu">{t.menu}<ArrowUpRight size={17}/></a>
-          <div className="hero-meta"><span><Clock3 size={15}/>{t.hours}</span><span><MapPin size={15}/>Saudi Arabia</span></div>
+          <div className="hero-meta"><span><Clock3 size={15}/>{t.hours}</span><span><MapPin size={15}/>{locale==="ar"?brand.address_ar:brand.address_en}</span></div>
         </div>
         <div className="hero-stamp"><span>AUTHENTIC</span><b>TAWOOK</b><span>EST. WITH PASSION</span></div>
       </section>
@@ -75,10 +80,10 @@ export default function Home() {
       <footer id="contact">
         <div><div className="footer-brand">ASIL AL TAWOOK<span>.</span></div><p>{t.contact}</p></div>
         <div className="footer-links">
-          <a href="tel:0533276688"><Phone size={16}/>0533276688</a>
-          <a href="https://maps.app.goo.gl/XCGkHxkyYXeAD3Fe6" target="_blank" rel="noreferrer"><MapPin size={16}/>Google Maps</a>
-          <a href="https://www.instagram.com/asalaltawooq" target="_blank" rel="noreferrer"><Instagram size={16}/>Instagram</a>
-          <a href="https://www.tiktok.com/@asil.al.tawooq" target="_blank" rel="noreferrer">TikTok <ArrowUpRight size={15}/></a>
+          <a href={`tel:${brand.phone}`}><Phone size={16}/>{brand.phone}</a>
+          <a href={brand.maps_url} target="_blank" rel="noreferrer"><MapPin size={16}/>Google Maps</a>
+          <a href={brand.instagram_url} target="_blank" rel="noreferrer"><Instagram size={16}/>Instagram</a>
+          <a href={brand.tiktok_url} target="_blank" rel="noreferrer">TikTok <ArrowUpRight size={15}/></a>{brand.review_url && <a href={brand.review_url} target="_blank" rel="noreferrer">Leave a review <ArrowUpRight size={15}/></a>}
         </div>
         <div className="copyright">© {new Date().getFullYear()} ASIL AL TAWOOK</div>
       </footer>
