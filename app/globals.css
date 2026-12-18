@@ -166,3 +166,23 @@ footer{background:var(--forest);color:var(--cream)}
   .site .category-tabs{padding:7px 4% 12px;gap:6px}
   .site .category-tabs button{padding:7px 10px;font-size:10px}
 }
+
+
+/* Improve text contrast on forest-green brand surfaces */
+.site .hero{color:#F4F0E6}
+.site .hero .eyebrow{color:#D4AF37}
+.site .hero p,.site .hero-meta{color:#F0EBDD}
+.site .menu-intro{color:#F4F0E6}
+.site .menu-intro h1,.site .menu-intro p{color:#F4F0E6}
+.site .menu-intro>span{color:#D4AF37}
+.site .order-strip{color:#F4F0E6}
+.site .order-strip a{color:#F4F0E6}
+.site .order-strip a:hover{color:#FFFFFF}
+.site .menu-card-bottom button,.site .place-order{color:#F4F0E6}
+.site .order-mode button.selected,.site .category-tabs button.active{background:#17452F;color:#FFFFFF;border-color:#17452F}
+.site .ordering-header{color:#17452F}
+.site .ordering-footer{color:#F4F0E6}
+.site .footer-links,.site footer p{color:#E7EBDD}
+.site .footer-brand{color:#F4F0E6}
+.site .header .brand-name{color:#17452F}
+.site .header .language{color:#17452F}
