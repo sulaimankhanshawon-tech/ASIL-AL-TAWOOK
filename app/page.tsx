@@ -69,8 +69,8 @@ export default function Home() {
       </section>
 
       <section className="order-strip">
-        <a href="/?type=dine_in"><ShoppingBag size={18}/><span>{t.dine}</span><ArrowUpRight size={16}/></a>
-        <a href="/?type=pickup"><ShoppingBag size={18}/><span>{t.pickup}</span><ArrowUpRight size={16}/></a>
+        <a href="/?type=dine_in#menu"><ShoppingBag size={18}/><span>{t.dine}</span><ArrowUpRight size={16}/></a>
+        <a href="/?type=pickup#menu"><ShoppingBag size={18}/><span>{t.pickup}</span><ArrowUpRight size={16}/></a>
       </section>
 
       <section id="menu" className="site-menu-embed">
