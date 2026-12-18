@@ -115,3 +115,18 @@ footer{background:var(--forest);color:var(--cream)}
 .site .header .brand-logo-image{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:contain;object-position:center;border-radius:50%;padding:3px;background:var(--cream);border:1px solid var(--brand-accent,#D4AF37);box-shadow:0 2px 10px rgba(23,69,47,.14)}
 .site .header .brand-name{display:block;line-height:1.35;color:var(--brand-primary,#17452F)}
 @media(max-width:700px){.site .header .brand-logo-image{width:36px;height:36px;flex-basis:36px;padding:2px}.site .header .brand{gap:8px}}
+
+
+/* Shorter homepage cover / hero section */
+.site .hero{min-height:320px;padding:38px 9%;}
+.site .hero h1{font-size:clamp(44px,5.2vw,66px);line-height:1;margin:16px 0 12px;}
+.site .hero p{margin-bottom:18px;}
+.site .hero-meta{margin-top:22px;}
+.site .hero:after{top:10%;height:80%;}
+@media(max-width:700px){
+  .site .hero{min-height:260px;padding:28px 7%;}
+  .site .hero h1{font-size:clamp(38px,9vw,46px);margin:12px 0 10px;}
+  .site .hero p{font-size:12px;margin-bottom:14px;}
+  .site .hero-meta{margin-top:16px;}
+  .site .hero-stamp{width:76px;height:76px;}
+}
