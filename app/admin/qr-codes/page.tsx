@@ -28,11 +28,11 @@ export default function QRCodesPage() {
   const codes = useMemo(() => [
     ...Array.from({ length: count }, (_, i) => {
       const table = String(i + 1);
-      const url = `${origin}/menu?type=dine_in&table=${table}`;
+      const url = `${origin}/?type=dine_in&table=${table}`;
       return { title: `Table ${table}`, subtitle: "Dine in · تناول الطعام", url, image: `https://api.qrserver.com/v1/create-qr-code/?size=260x260&format=png&data=${encodeURIComponent(url)}` };
     }),
     (() => {
-      const url = `${origin}/menu?type=pickup`;
+      const url = `${origin}/?type=pickup`;
       return { title: "Pickup", subtitle: "Pickup · استلام", url, image: `https://api.qrserver.com/v1/create-qr-code/?size=260x260&format=png&data=${encodeURIComponent(url)}` };
     })()
   ], [count, origin]);
