@@ -33,9 +33,9 @@ export default function TrackOrderPage() {
   const rtl = locale === "ar";
 
   useEffect(() => {
-    const value = params.get("order");
+    const value = new URLSearchParams(window.location.search).get("order");
     if (value && /^\d+$/.test(value)) setOrderNumber(value);
-  }, [params]);
+  }, []);
 
   const lookup = useCallback(async (quiet = false) => {
     if (!supabase || !/^\d+$/.test(orderNumber) || phone.replace(/\D/g, "").length < 9) {
