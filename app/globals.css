@@ -209,3 +209,68 @@ footer{background:var(--forest);color:var(--cream)}
   background:#E8E1D2 !important;
   color:#17452F !important;
 }
+
+
+/* Unified top navigation: restaurant identity, loyalty, language and order */
+.site > .header{display:none !important}
+.site .ordering-header{
+  position:fixed;
+  top:34px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(100%,1600px);
+  height:76px;
+  padding:0 6.5%;
+  z-index:100;
+  background:#F4F0E6;
+  border-bottom:1px solid #D8D0C1;
+  box-shadow:0 3px 14px rgba(23,69,47,.08);
+}
+.site .hero{margin-top:76px}
+.site .ordering-brand{gap:10px;color:#17452F}
+.site .ordering-brand>img{display:block;width:42px;height:42px;object-fit:contain;border-radius:50%;padding:2px;background:#F4F0E6;border:1px solid #D4AF37}
+.site .ordering-brand b{font-size:11px;letter-spacing:1.2px;color:#17452F}
+.site .ordering-brand small{font-size:10px;color:#A66F45}
+.site .ordering-header .menu-language{
+  background:#F4F0E6 !important;
+  color:#17452F !important;
+  border:1px solid #D4AF37 !important;
+  padding:9px 12px;
+}
+.site .ordering-header .cart-trigger{
+  background:#17452F;
+  color:#F4F0E6;
+  border:1px solid #17452F;
+}
+.site .ordering-header .cart-trigger i{background:#D4AF37;color:#17452F}
+.site .order-mode button,
+.site .category-tabs button{
+  background:#F4F0E6 !important;
+  color:#17452F !important;
+  border:1px solid #D4AF37 !important;
+}
+.site .order-mode button.selected,
+.site .category-tabs button.active{
+  background:#F4F0E6 !important;
+  color:#17452F !important;
+  border:2px solid #A66F45 !important;
+  font-weight:700;
+}
+@media(max-width:700px){
+  .site .topline{height:22px}
+  .site .ordering-header{
+    top:22px;
+    height:56px;
+    padding:0 3%;
+    gap:6px;
+  }
+  .site .hero{margin-top:56px}
+  .site .ordering-brand{gap:6px}
+  .site .ordering-brand>img{width:30px;height:30px;flex:0 0 30px}
+  .site .ordering-brand>span{font-size:25px}
+  .site .ordering-brand b{font-size:8px;letter-spacing:.5px}
+  .site .ordering-brand small{font-size:8px;margin-top:1px}
+  .site .ordering-header .menu-language{padding:6px 7px;font-size:9px;white-space:nowrap}
+  .site .ordering-header .cart-trigger{padding:6px 7px;font-size:9px;gap:4px;white-space:nowrap}
+  .site .ordering-header .cart-trigger svg{width:14px;height:14px}
+}
