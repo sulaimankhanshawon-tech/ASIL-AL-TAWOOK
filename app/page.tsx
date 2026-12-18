@@ -6,8 +6,7 @@ import { ArrowUpRight, Clock3, MapPin, Phone, Instagram, Languages, ShoppingBag 
 const copy = {
   en: {
     eyebrow: "FRESH FROM THE GRILL",
-    title: "The taste of
-real tawook.",
+    title: "The taste of\nreal tawook.",
     subtitle: "Flame-grilled, full of flavour, made fresh for you.",
     menu: "Explore our menu",
     pickup: "Pickup",
@@ -20,8 +19,7 @@ real tawook.",
   },
   ar: {
     eyebrow: "طازج من الشواية",
-    title: "طعم الطاووق
-الأصيل.",
+    title: "طعم الطاووق\nالأصيل.",
     subtitle: "مشوي على اللهب، غني بالنكهة، ومحضّر طازجاً لك.",
     menu: "اكتشف قائمتنا",
     pickup: "استلام",
