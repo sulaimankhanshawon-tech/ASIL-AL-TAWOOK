@@ -1,0 +1,107 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, X } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+
+type Category = { id: string; name_en: string; name_ar: string; sort_order: number };
+type MenuItem = {
+  id: string; category_id: string | null; name_en: string; name_ar: string;
+  description_en: string; description_ar: string; price_sar: number;
+  image_url: string | null; sort_order: number;
+};
+type CartLine = { item: MenuItem; quantity: number };
+
+export default function MenuPage() {
+  const [locale, setLocale] = useState<"en" | "ar">("en");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [category, setCategory] = useState("all");
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [orderType, setOrderType] = useState<"pickup" | "dine_in">("pickup");
+  const [tableNumber, setTableNumber] = useState("");
+  const [phone, setPhone] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [notes, setNotes] = useState("");
+  const [sending, setSending] = useState(false);
+  const [confirmation, setConfirmation] = useState<{number:number; total:number} | null>(null);
+  const rtl = locale === "ar";
+  const t = {
+    en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", required:"Please enter a valid phone number and required order details.", currency:"SAR" },
+    ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س" }
+  }[locale];
+  const total = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
+  const visibleItems = category === "all" ? items : items.filter(i => i.category_id === category);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const table = params.get("table");
+    if (table) { setOrderType("dine_in"); setTableNumber(table); }
+    if (!supabase) { setLoading(false); setError("missing-env"); return; }
+    Promise.all([
+      supabase.from("menu_categories").select("id,name_en,name_ar,sort_order").eq("is_active",true).order("sort_order"),
+      supabase.from("menu_items").select("id,category_id,name_en,name_ar,description_en,description_ar,price_sar,image_url,sort_order").eq("is_available",true).order("sort_order")
+    ]).then(([cats, menu]) => {
+      if (cats.error || menu.error) setError("load");
+      else { setCategories(cats.data || []); setItems(menu.data || []); }
+      setLoading(false);
+    });
+  }, []);
+
+  function add(item: MenuItem) {
+    setCart(current => {
+      const found = current.find(line => line.item.id === item.id);
+      return found ? current.map(line => line.item.id === item.id ? {...line,quantity:line.quantity+1} : line) : [...current,{item,quantity:1}];
+    });
+  }
+  function change(id:string, delta:number) {
+    setCart(current => current.map(line => line.item.id === id ? {...line,quantity:line.quantity+delta} : line).filter(line => line.quantity > 0));
+  }
+  async function submitOrder() {
+    if (!supabase || phone.replace(/\D/g,"").length < 9 || (orderType === "dine_in" && !tableNumber.trim())) { setError("validation"); return; }
+    setSending(true); setError("");
+    const { data, error: submitError } = await supabase.rpc("place_restaurant_order", {
+      p_order_type: orderType, p_customer_phone: phone, p_table_number: tableNumber || null,
+      p_customer_name: customerName || null, p_notes: notes,
+      p_items: cart.map(line => ({menu_item_id:line.item.id,quantity:line.quantity}))
+    });
+    setSending(false);
+    if (submitError || !data?.[0]) { setError("submit"); return; }
+    setConfirmation({number:Number(data[0].order_number),total:Number(data[0].total_sar)});
+    setCart([]); setCartOpen(false);
+  }
+
+  return <main className="ordering" dir={rtl ? "rtl" : "ltr"}>
+    <header className="ordering-header">
+      <a href="/" className="ordering-brand"><span>A.</span><b>ASIL AL TAWOOK<small>أصيل الطاووق</small></b></a>
+      <button className="menu-language" onClick={() => setLocale(rtl ? "en" : "ar")}>{rtl ? "English" : "العربية"}</button>
+      <button className="cart-trigger" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/>{t.cart}<i>{cart.reduce((s,l)=>s+l.quantity,0)}</i></button>
+    </header>
+    <section className="menu-intro"><span>FRESH FROM THE GRILL</span><h1>{t.menu}</h1><p>{t.subtitle}</p></section>
+    <div className="order-mode">
+      <button className={orderType==="dine_in"?"selected":""} onClick={()=>setOrderType("dine_in")}>{t.dine}</button>
+      <button className={orderType==="pickup"?"selected":""} onClick={()=>setOrderType("pickup")}>{t.pickup}</button>
+    </div>
+    {loading ? <p className="menu-message">{t.loading}</p> : error==="missing-env" || error==="load" ? <p className="menu-message">{t.unavailable}</p> :
+      <><nav className="category-tabs"><button className={category==="all"?"active":""} onClick={()=>setCategory("all")}>{t.all}</button>{categories.map(c=><button key={c.id} className={category===c.id?"active":""} onClick={()=>setCategory(c.id)}>{rtl?c.name_ar:c.name_en}</button>)}</nav>
+      {items.length===0 ? <p className="menu-message">{t.noItems}</p> : <section className="menu-grid">{visibleItems.map(item=><article className="menu-card" key={item.id}>
+        {item.image_url ? <img src={item.image_url} alt={rtl?item.name_ar:item.name_en}/> : <div className="menu-image-placeholder">A.</div>}
+        <div className="menu-card-body"><h2>{rtl?item.name_ar:item.name_en}</h2><p>{rtl?item.description_ar:item.description_en}</p><div className="menu-card-bottom"><strong>{Number(item.price_sar).toFixed(2)} {t.currency}</strong><button onClick={()=>add(item)}><Plus size={15}/>{t.add}</button></div></div>
+      </article>)}</section>}</>}
+    <footer className="ordering-footer">ASIL AL TAWOOK · JEDDAH</footer>
+    {cartOpen && <div className="cart-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-panel" onClick={e=>e.stopPropagation()}>
+      <div className="cart-heading"><h2>{t.cart}</h2><button onClick={()=>setCartOpen(false)}><X/></button></div>
+      {cart.length===0 ? <p className="menu-message">{t.empty}</p> : <>
+        {cart.map(line=><div className="cart-line" key={line.item.id}><div><b>{rtl?line.item.name_ar:line.item.name_en}</b><small>{(Number(line.item.price_sar)*line.quantity).toFixed(2)} {t.currency}</small></div><div className="quantity"><button onClick={()=>change(line.item.id,-1)}><Minus size={14}/></button><span>{line.quantity}</span><button onClick={()=>change(line.item.id,1)}><Plus size={14}/></button></div></div>)}
+        <div className="cart-total"><span>{t.total}</span><b>{total.toFixed(2)} {t.currency}</b></div>
+        <div className="checkout-fields"><label>{t.phone}<input value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="05XXXXXXXX"/></label><label>{t.name}<input value={customerName} onChange={e=>setCustomerName(e.target.value)}/></label>{orderType==="dine_in" && <label>{t.table}<input value={tableNumber} onChange={e=>setTableNumber(e.target.value)}/></label>}<label>{t.notes}<textarea value={notes} onChange={e=>setNotes(e.target.value)}/></label></div>
+        {error==="validation" && <p className="form-error">{t.required}</p>}{error==="submit" && <p className="form-error">{t.unavailable}</p>}
+        <button className="place-order" disabled={sending} onClick={submitOrder}>{sending?"…":t.place}</button>
+      </>}
+    </aside></div>}
+    {confirmation && <div className="success-backdrop"><section className="success-card"><div className="success-mark">✓</div><h2>{t.success}</h2><p>{t.order} #{confirmation.number}</p><strong>{confirmation.total.toFixed(2)} {t.currency}</strong><p>{t.thanks}</p><button onClick={()=>{setConfirmation(null);setPhone("");setNotes("");}}>{t.close}</button></section></div>}
+  </main>;
+}
