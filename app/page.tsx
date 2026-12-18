@@ -56,7 +56,7 @@ export default function Home() {
         <button className="language" onClick={() => setLocale(rtl ? "en" : "ar")}><Languages size={16}/>{rtl ? "English" : "العربية"}</button>
       </header>
 
-      <section className="hero" style={{backgroundImage:brand.cover_url ? 'linear-gradient(90deg,rgba(15,15,13,.78),rgba(15,15,13,.35)),url("'+brand.cover_url+'")' : undefined, backgroundSize:"cover",backgroundPosition:"center"} }>
+      <section className="hero" style={{backgroundImage:brand.cover_url ? 'linear-gradient(90deg,rgba(8,35,23,.42),rgba(8,35,23,.10)),url("'+brand.cover_url+'")' : undefined, backgroundSize:"cover",backgroundPosition:"center"} }>
         <div className="hero-shade"/>
         <div className="hero-content">
           <div className="eyebrow"><span/> {t.eyebrow}</div>
