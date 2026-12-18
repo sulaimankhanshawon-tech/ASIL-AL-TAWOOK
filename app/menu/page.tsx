@@ -39,7 +39,10 @@ export default function MenuPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const table = params.get("table");
-    if (table) { setOrderType("dine_in"); setTableNumber(table); }
+    const type = params.get("type");
+    if (type === "dine_in" || table) setOrderType("dine_in");
+    if (type === "pickup") setOrderType("pickup");
+    if (table) setTableNumber(table);
     if (!supabase) { setLoading(false); setError("missing-env"); return; }
     Promise.all([
       supabase.from("menu_categories").select("id,name_en,name_ar,sort_order").eq("is_active",true).order("sort_order"),
