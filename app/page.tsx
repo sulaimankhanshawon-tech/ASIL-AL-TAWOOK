@@ -45,7 +45,7 @@ export default function Home() {
           <span className="brand-mark">A<span>.</span></span>
           <span className="brand-name">ASIL <b>AL TAWOOK</b><small>أصيل الطاووق</small></span>
         </a>
-        <nav className="nav"><a href="#menu">{t.menu}</a><a href="#contact">{t.contact}</a></nav>
+        <nav className="nav"><a href="/menu">{t.menu}</a><a href="#contact">{t.contact}</a></nav>
         <button className="language" onClick={() => setLocale(rtl ? "en" : "ar")}><Languages size={16}/>{rtl ? "English" : "العربية"}</button>
       </header>
 
@@ -62,8 +62,8 @@ export default function Home() {
       </section>
 
       <section className="order-strip">
-        <a href="#menu"><ShoppingBag size={18}/><span>{t.dine}</span><ArrowUpRight size={16}/></a>
-        <a href="#menu"><ShoppingBag size={18}/><span>{t.pickup}</span><ArrowUpRight size={16}/></a>
+        <a href="/menu?type=dine_in"><ShoppingBag size={18}/><span>{t.dine}</span><ArrowUpRight size={16}/></a>
+        <a href="/menu?type=pickup"><ShoppingBag size={18}/><span>{t.pickup}</span><ArrowUpRight size={16}/></a>
       </section>
 
       <section className="menu-section" id="menu">
