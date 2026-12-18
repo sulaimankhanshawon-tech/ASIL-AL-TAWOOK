@@ -21,6 +21,10 @@ export default function CashierPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
+  const [loyaltyPhone, setLoyaltyPhone] = useState("");
+  const [loyaltyBusy, setLoyaltyBusy] = useState(false);
+  const [loyaltyMessage, setLoyaltyMessage] = useState("");
+  const [loyaltyError, setLoyaltyError] = useState("");
   const loadOrders = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
     const [orderResult, itemResult] = await Promise.all([
@@ -72,6 +76,18 @@ export default function CashierPage() {
     await loadOrders();
   }
 
+  async function redeemLoyaltyReward() {
+    if (!supabase || loyaltyBusy) return;
+    setLoyaltyBusy(true); setLoyaltyError(""); setLoyaltyMessage("");
+    const { data, error: redeemError } = await supabase.rpc("cashier_redeem_loyalty_reward", { p_phone: loyaltyPhone });
+    setLoyaltyBusy(false);
+    if (redeemError) { setLoyaltyError(redeemError.message); return; }
+    const result = data as { reward_title_en?: string; reward_title_ar?: string; rewards_remaining?: number } | null;
+    if (!result?.success && !result?.reward_title_en) { setLoyaltyError("The reward could not be redeemed."); return; }
+    setLoyaltyMessage(`Redeemed: ${result.reward_title_en} / ${result.reward_title_ar}. Remaining rewards: ${result.rewards_remaining ?? 0}.`);
+    setLoyaltyPhone("");
+  }
+
   return <main className="cashier-page">
     <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Cashier · الكاشير</small></div><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
     <section className="cashier-toolbar"><div><p className="admin-kicker">PAYMENT CONTROL</p><h1>Cashier / POS</h1><p>Review orders and confirm payment only after receiving it.</p></div><a className="admin-outline admin-link-button" href="/admin/kitchen">Kitchen display ↗</a></section>
@@ -79,6 +95,12 @@ export default function CashierPage() {
       <article><span>Awaiting payment</span><b>{unpaidCount}</b></article>
       <article><span>Paid orders shown</span><b>{orders.filter(order => order.payment_status === "paid").length}</b></article>
       <article><span>Paid order value · latest 100</span><b>{paidTotal.toFixed(2)} SAR</b></article>
+    </section>
+    <section className="cashier-loyalty">
+      <div><p className="admin-kicker">CUSTOMER REWARDS</p><h2>Redeem loyalty reward</h2><p>Enter the same phone number used on the customer’s 12-stamp card. Redemption resets the stamp card for the next cycle.</p></div>
+      <div className="cashier-loyalty-form"><input aria-label="Customer loyalty phone number" value={loyaltyPhone} onChange={event => setLoyaltyPhone(event.target.value)} placeholder="Customer phone number" inputMode="tel" /><button className="admin-primary" disabled={loyaltyBusy || loyaltyPhone.trim().length < 8} onClick={() => void redeemLoyaltyReward()}>{loyaltyBusy ? "Redeeming…" : "Redeem reward"}</button></div>
+      {loyaltyError && <p className="cashier-error">{loyaltyError}</p>}
+      {loyaltyMessage && <p className="cashier-loyalty-success">✓ {loyaltyMessage}</p>}
     </section>
     {error && <p className="cashier-error">{error}</p>}
     <section className="cashier-controls"><div className="cashier-tabs">
