@@ -118,7 +118,7 @@ export default function AdminDashboardPage() {
 
   return <main className="admin-dashboard">
     <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant management · إدارة المطعم</small></div><button className="admin-outline" onClick={signOut}>Sign out</button></header>
-    <section className="admin-welcome"><div><p className="admin-kicker">CONTROL CENTRE</p><h1>Menu management</h1><p>Manage products, prices and what customers can order.</p></div><div className="admin-welcome-actions"><a className="admin-outline admin-link-button" href="/admin/kitchen">Kitchen display ↗</a><a className="admin-outline admin-link-button" href="/admin/cashier">Cashier / POS ↗</a><button className="admin-primary" onClick={newItem}>＋ Add product</button></div></section>
+    <section className="admin-welcome"><div><p className="admin-kicker">CONTROL CENTRE</p><h1>Menu management</h1><p>Manage products, prices and what customers can order.</p></div><div className="admin-welcome-actions"><a className="admin-outline admin-link-button" href="/admin/kitchen">Kitchen display ↗</a><a className="admin-outline admin-link-button" href="/admin/cashier">Cashier / POS ↗</a><a className="admin-outline admin-link-button" href="/admin/qr-codes">QR codes ↗</a><button className="admin-primary" onClick={newItem}>＋ Add product</button></div></section>
     <section className="admin-stats">
       <article><span>Total products</span><b>{items.length}</b></article>
       <article><span>Visible to customers</span><b>{items.filter(x=>x.is_available).length}</b></article>
