@@ -103,3 +103,6 @@ footer{background:var(--forest);color:var(--cream)}
     linear-gradient(115deg,#17452F,#103622)}
 }
 
+
+.success-card .track-order-link{display:block;margin:0 auto 10px;padding:12px 18px;background:#D4AF37;color:#17452F;font-size:12px;font-weight:700}
+.success-card button{display:block;margin:0 auto}
