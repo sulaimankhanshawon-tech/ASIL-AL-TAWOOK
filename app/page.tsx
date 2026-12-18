@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import { ArrowUpRight, Clock3, MapPin, Phone, Instagram, Languages, ShoppingBag } from "lucide-react";
+import MenuExperience from "./menu/MenuExperience";
 
 const copy = {
   en: {
@@ -51,7 +52,7 @@ export default function Home() {
           {brand.logo_url ? <img className="brand-logo-image" src={brand.logo_url} alt={brand.restaurant_name_en}/> : <span className="brand-mark">A<span>.</span></span>}
           <span className="brand-name">{brand.restaurant_name_en}<small>{brand.restaurant_name_ar}</small></span>
         </a>
-        <nav className="nav"><a href="/menu">{t.menu}</a><a href="#contact">{t.contact}</a></nav>
+        <nav className="nav"><a href="#menu">{t.menu}</a><a href="#contact">{t.contact}</a></nav>
         <button className="language" onClick={() => setLocale(rtl ? "en" : "ar")}><Languages size={16}/>{rtl ? "English" : "العربية"}</button>
       </header>
 
@@ -68,14 +69,12 @@ export default function Home() {
       </section>
 
       <section className="order-strip">
-        <a href="/menu?type=dine_in"><ShoppingBag size={18}/><span>{t.dine}</span><ArrowUpRight size={16}/></a>
-        <a href="/menu?type=pickup"><ShoppingBag size={18}/><span>{t.pickup}</span><ArrowUpRight size={16}/></a>
+        <a href="/?type=dine_in"><ShoppingBag size={18}/><span>{t.dine}</span><ArrowUpRight size={16}/></a>
+        <a href="/?type=pickup"><ShoppingBag size={18}/><span>{t.pickup}</span><ArrowUpRight size={16}/></a>
       </section>
 
-      <section className="menu-section" id="menu">
-        <div className="section-kicker">{t.featured}</div>
-        <h2>{t.featuredTitle}</h2>
-        <div className="menu-placeholder"><div className="placeholder-icon">A.</div><p>{t.note}</p></div>
+      <section id="menu" className="site-menu-embed">
+        <MenuExperience />
       </section>
 
       <footer id="contact">
