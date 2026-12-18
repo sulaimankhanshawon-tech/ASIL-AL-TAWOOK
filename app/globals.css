@@ -289,3 +289,48 @@ footer{background:var(--forest);color:var(--cream)}
   .site .menu-intro h1{font-size:24px;margin:3px 0;line-height:1.05}
   .site .menu-intro p{font-size:9px;margin:2px 0 0}
 }
+
+
+/* Stronger cover-photo clarity and a highly visible menu call-to-action */
+.site .hero{
+  background-color:#123b28;
+  background-blend-mode:normal;
+}
+.site .hero-content{
+  text-shadow:0 2px 14px rgba(0,0,0,.48);
+}
+.site .hero .eyebrow,
+.site .hero h1,
+.site .hero p{
+  color:#fffdf5;
+}
+.site .hero .eyebrow{color:#F3D778}
+.site .hero .primary-link{
+  display:inline-flex;
+  min-height:50px;
+  padding:14px 23px;
+  gap:14px;
+  background:#F4F0E6 !important;
+  color:#17452F !important;
+  border:2px solid #D4AF37;
+  border-radius:3px;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.2px;
+  text-shadow:none;
+  box-shadow:0 5px 18px rgba(0,0,0,.32);
+}
+.site .hero .primary-link:hover{
+  background:#D4AF37 !important;
+  color:#123b28 !important;
+  transform:translateY(-1px);
+}
+@media(max-width:700px){
+  .site .hero .primary-link{
+    min-height:42px;
+    padding:11px 14px;
+    font-size:11px;
+    gap:9px;
+  }
+  .site .hero-content{max-width:82%}
+}
