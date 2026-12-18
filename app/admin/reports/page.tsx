@@ -1,0 +1,93 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import "../admin.css";
+
+type Order = { id:string; order_number:number; order_type:"dine_in"|"pickup"; status:string; payment_status:string; total_sar:number; created_at:string };
+type Item = { order_id:string; item_name_en:string; item_name_ar:string; quantity:number; line_total_sar:number };
+
+function localDateValue(date:Date) {
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60000).toISOString().slice(0,10);
+}
+
+export default function SalesReportPage() {
+  const router=useRouter();
+  const [date,setDate]=useState(()=>localDateValue(new Date()));
+  const [orders,setOrders]=useState<Order[]>([]);
+  const [items,setItems]=useState<Item[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [ready,setReady]=useState(false);
+
+  const load=useCallback(async()=>{
+    if(!supabase){setError("Supabase environment variables are missing.");setLoading(false);return;}
+    setLoading(true);setError("");
+    const start=new Date(date+"T00:00:00").toISOString();
+    const end=new Date(new Date(date+"T00:00:00").getTime()+86400000).toISOString();
+    const {data:orderData,error:orderError}=await supabase.from("restaurant_orders")
+      .select("id,order_number,order_type,status,payment_status,total_sar,created_at")
+      .gte("created_at",start).lt("created_at",end).neq("status","cancelled").order("created_at",{ascending:true});
+    if(orderError){setError(orderError.message);setLoading(false);return;}
+    const rows=(orderData||[]) as Order[];
+    setOrders(rows);
+    if(rows.length){
+      const {data:itemData,error:itemError}=await supabase.from("restaurant_order_items")
+        .select("order_id,item_name_en,item_name_ar,quantity,line_total_sar")
+        .in("order_id",rows.map(x=>x.id));
+      if(itemError){setError(itemError.message);setItems([]);setLoading(false);return;}
+      setItems((itemData||[]) as Item[]);
+    } else setItems([]);
+    setLoading(false);
+  },[date]);
+
+  useEffect(()=>{
+    let active=true;
+    async function init(){
+      if(!supabase){setError("Supabase environment variables are missing.");setLoading(false);return;}
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!session){router.replace("/admin/login");return;}
+      const {data,error:roleError}=await supabase.rpc("is_restaurant_admin");
+      if(roleError||data!==true){await supabase.auth.signOut();router.replace("/admin/login");return;}
+      if(active){setReady(true);void load();}
+    }
+    void init();
+    const {data:listener}=supabase?.auth.onAuthStateChange((_event,session)=>{if(!session)router.replace("/admin/login");})||{data:{subscription:{unsubscribe:()=>{}}}};
+    return()=>{active=false;listener.subscription.unsubscribe();};
+  },[router,load]);
+
+  const stats=useMemo(()=>{
+    const paid=orders.filter(o=>o.payment_status==="paid");
+    const unpaid=orders.filter(o=>o.payment_status==="unpaid");
+    const refunded=orders.filter(o=>o.payment_status==="refunded");
+    const sum=(list:Order[])=>list.reduce((n,o)=>n+Number(o.total_sar),0);
+    const byItem=new Map<string,{en:string;ar:string;qty:number;total:number}>();
+    items.forEach(i=>{const key=i.item_name_en+"|"+i.item_name_ar;const v=byItem.get(key)||{en:i.item_name_en,ar:i.item_name_ar,qty:0,total:0};v.qty+=Number(i.quantity);v.total+=Number(i.line_total_sar);byItem.set(key,v);});
+    return {paid:paid.length,unpaid:unpaid.length,refunded:refunded.length,paidTotal:sum(paid),unpaidTotal:sum(unpaid),dineIn:orders.filter(o=>o.order_type==="dine_in").length,pickup:orders.filter(o=>o.order_type==="pickup").length,items:[...byItem.values()].sort((a,b)=>b.qty-a.qty)};
+  },[orders,items]);
+
+  if(!ready)return <main className="admin-shell"><p className="admin-muted">{error||"Checking administrator access…"}</p></main>;
+  return <main className="sales-report-page">
+    <header className="admin-topbar no-print"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Sales report · تقرير المبيعات</small></div><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
+    <section className="sales-report-toolbar no-print"><div><p className="admin-kicker">BUSINESS OVERVIEW</p><h1>Daily sales report</h1><p>Review paid sales, outstanding payments and menu performance.</p></div><div className="sales-report-actions"><label>Report date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><button className="admin-outline" onClick={()=>void load()} disabled={loading}>Refresh</button><button className="admin-primary" onClick={()=>window.print()} disabled={loading}>Print / Save PDF</button></div></section>
+    <section className="sales-report-paper">
+      <div className="sales-report-heading"><div><p className="admin-kicker">ASIL AL TAWOOK · أصيل الطاووق</p><h2>Daily Sales Report</h2><p>{date}</p></div><strong>SAR</strong></div>
+      {error&&<p className="cashier-error">{error}</p>}
+      {loading?<p className="kitchen-loading">Preparing report…</p>:<>
+        <div className="sales-report-stats">
+          <article><span>Paid sales</span><b>{stats.paidTotal.toFixed(2)} SAR</b><small>{stats.paid} paid orders</small></article>
+          <article><span>Unpaid value</span><b>{stats.unpaidTotal.toFixed(2)} SAR</b><small>{stats.unpaid} unpaid orders</small></article>
+          <article><span>Total orders</span><b>{orders.length}</b><small>{stats.refunded} refunded</small></article>
+          <article><span>Order channels</span><b>{stats.dineIn} / {stats.pickup}</b><small>Dine-in / Pickup</small></article>
+        </div>
+        <h3>Order summary</h3>
+        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>Order</th><th>Time</th><th>Type</th><th>Kitchen status</th><th>Payment</th><th>Total</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>#{o.order_number}</td><td>{new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td><td>{o.order_type==="dine_in"?"Dine-in":"Pickup"}</td><td>{o.status}</td><td>{o.payment_status}</td><td>{Number(o.total_sar).toFixed(2)}</td></tr>)}{!orders.length&&<tr><td colSpan={6}>No orders for this date.</td></tr>}</tbody></table></div>
+        <h3>Items sold</h3>
+        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>Product</th><th>المنتج</th><th>Quantity</th><th>Sales</th></tr></thead><tbody>{stats.items.map((i,index)=><tr key={index}><td>{i.en}</td><td dir="rtl">{i.ar}</td><td>{i.qty}</td><td>{i.total.toFixed(2)} SAR</td></tr>)}{!stats.items.length&&<tr><td colSpan={4}>No items sold.</td></tr>}</tbody></table></div>
+        <footer className="sales-report-footer">Generated from ASIL AL TAWOOK order records · All amounts in Saudi Riyals (SAR).</footer>
+      </>}
+    </section>
+  </main>;
+}
