@@ -21,6 +21,7 @@ export default function SalesReportPage() {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [ready,setReady]=useState(false);
+  const [downloading,setDownloading]=useState(false);
 
   const load=useCallback(async()=>{
     if(!supabase){setError("Supabase environment variables are missing.");setLoading(false);return;}
@@ -68,10 +69,88 @@ export default function SalesReportPage() {
     return {paid:paid.length,unpaid:unpaid.length,refunded:refunded.length,paidTotal:sum(paid),unpaidTotal:sum(unpaid),dineIn:orders.filter(o=>o.order_type==="dine_in").length,pickup:orders.filter(o=>o.order_type==="pickup").length,items:[...byItem.values()].sort((a,b)=>b.qty-a.qty)};
   },[orders,items]);
 
+  const downloadPdf=async()=>{
+    if(loading||downloading)return;
+    setDownloading(true);
+    try{
+      const {jsPDF}=await import("jspdf");
+      const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+      const pageWidth=doc.internal.pageSize.getWidth();
+      const pageHeight=doc.internal.pageSize.getHeight();
+      const margin=14;
+      let y=18;
+      const line=(label:string,value:string,x:number,yy:number)=>{
+        doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(label,x,yy);
+        doc.setFont("helvetica","bold");doc.text(value,x,yy+6);
+      };
+      const ensureSpace=(needed:number)=>{
+        if(y+needed>pageHeight-15){doc.addPage();y=18;}
+      };
+      const section=(heading:string)=>{
+        ensureSpace(13);doc.setFont("helvetica","bold");doc.setFontSize(12);
+        doc.setTextColor(23,69,47);doc.text(heading,margin,y);y+=7;
+      };
+      const table=(headers:string[],rows:string[][],widths:number[])=>{
+        ensureSpace(12);
+        const drawRow=(cells:string[],header=false)=>{
+          const rowHeight=7;
+          if(y+rowHeight>pageHeight-13){doc.addPage();y=18;}
+          let x=margin;
+          if(header){doc.setFillColor(23,69,47);doc.rect(margin,y-4,pageWidth-margin*2,rowHeight,"F");}
+          doc.setFont("helvetica",header?"bold":"normal");
+          doc.setFontSize(8);
+          cells.forEach((cell,index)=>{
+            const max=Math.max(8,widths[index]-2);
+            const lines=doc.splitTextToSize(String(cell??""),max);
+            doc.text(lines[0]||"",x+1,y);
+            x+=widths[index];
+          });
+          if(!header){doc.setDrawColor(225,220,207);doc.line(margin,y+2,pageWidth-margin,y+2);}
+          y+=rowHeight;
+        };
+        drawRow(headers,true);
+        rows.forEach(row=>drawRow(row));
+        y+=5;
+      };
+      doc.setTextColor(23,69,47);
+      doc.setFont("helvetica","bold");doc.setFontSize(17);
+      doc.text("ASIL AL TAWOOK",margin,y);y+=7;
+      doc.setFont("helvetica","normal");doc.setFontSize(11);
+      doc.text("DAILY SALES REPORT",margin,y);y+=6;
+      doc.setFontSize(9);doc.text("Report date: "+date,margin,y);y+=10;
+      doc.setDrawColor(212,175,55);doc.line(margin,y,pageWidth-margin,y);y+=9;
+      const col=(pageWidth-margin*2)/4;
+      line("PAID SALES",stats.paidTotal.toFixed(2)+" SAR",margin,y);
+      line("UNPAID VALUE",stats.unpaidTotal.toFixed(2)+" SAR",margin+col,y);
+      line("PAID ORDERS",String(stats.paid),margin+col*2,y);
+      line("TOTAL ORDERS",String(orders.length),margin+col*3,y);
+      y+=19;
+      line("DINE-IN ORDERS",String(stats.dineIn),margin,y);
+      line("PICKUP ORDERS",String(stats.pickup),margin+col,y);
+      line("REFUNDED ORDERS",String(stats.refunded),margin+col*2,y);
+      y+=17;
+      section("ORDER SUMMARY");
+      table(["Order","Time","Type","Kitchen status","Payment","Total SAR"],
+        orders.map(o=>["#"+o.order_number,new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),o.order_type==="dine_in"?"Dine-in":"Pickup",o.status,o.payment_status,Number(o.total_sar).toFixed(2)]),
+        [20,25,25,37,30,35]);
+      section("ITEMS SOLD");
+      table(["Product","Quantity","Sales SAR"],
+        stats.items.map(i=>[i.en,String(i.qty),i.total.toFixed(2)]),
+        [105,30,37]);
+      ensureSpace(12);
+      doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(110,110,110);
+      doc.text("Generated from ASIL AL TAWOOK order records. All amounts in Saudi Riyals (SAR).",margin,y);
+      doc.save("asil-al-tawook-sales-"+date+".pdf");
+    }catch(e){
+      console.error("PDF generation failed",e);
+      setError("PDF could not be generated. Please try again or use Print / Save PDF.");
+    }finally{setDownloading(false);}
+  };
+
   if(!ready)return <main className="admin-shell"><p className="admin-muted">{error||"Checking administrator access…"}</p></main>;
   return <main className="sales-report-page">
     <header className="admin-topbar no-print"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Sales report · تقرير المبيعات</small></div><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
-    <section className="sales-report-toolbar no-print"><div><p className="admin-kicker">BUSINESS OVERVIEW</p><h1>Daily sales report</h1><p>Review paid sales, outstanding payments and menu performance.</p></div><div className="sales-report-actions"><label>Report date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><button className="admin-outline" onClick={()=>void load()} disabled={loading}>Refresh</button><button className="admin-primary" onClick={()=>window.print()} disabled={loading}>Print / Save PDF</button></div></section>
+    <section className="sales-report-toolbar no-print"><div><p className="admin-kicker">BUSINESS OVERVIEW</p><h1>Daily sales report</h1><p>Review paid sales, outstanding payments and menu performance.</p></div><div className="sales-report-actions"><label>Report date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><button className="admin-outline" onClick={()=>void load()} disabled={loading}>Refresh</button><button className="admin-primary" onClick={()=>void downloadPdf()} disabled={loading||downloading}>{downloading?"Generating PDF…":"Download PDF"}</button></div></section>
     <section className="sales-report-paper">
       <div className="sales-report-heading"><div><p className="admin-kicker">ASIL AL TAWOOK · أصيل الطاووق</p><h2>Daily Sales Report</h2><p>{date}</p></div><strong>SAR</strong></div>
       {error&&<p className="cashier-error">{error}</p>}
