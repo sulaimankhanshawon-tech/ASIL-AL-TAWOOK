@@ -80,7 +80,7 @@ export default function MenuPage() {
   return <main className="ordering" dir={rtl ? "rtl" : "ltr"}>
     <header className="ordering-header">
       <a href="/" className="ordering-brand"><span>A.</span><b>ASIL AL TAWOOK<small>أصيل الطاووق</small></b></a>
-      <button className="menu-language" onClick={() => setLocale(rtl ? "en" : "ar")}>{rtl ? "English" : "العربية"}</button>
+      <a className="menu-language" href="/loyalty">{rtl ? "بطاقة الولاء" : "Loyalty"}</a><button className="menu-language" onClick={() => setLocale(rtl ? "en" : "ar")}>{rtl ? "English" : "العربية"}</button>
       <button className="cart-trigger" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/>{t.cart}<i>{cart.reduce((s,l)=>s+l.quantity,0)}</i></button>
     </header>
     <section className="menu-intro"><span>FRESH FROM THE GRILL</span><h1>{t.menu}</h1><p>{t.subtitle}</p></section>
