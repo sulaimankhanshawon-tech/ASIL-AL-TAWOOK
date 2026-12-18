@@ -106,3 +106,5 @@ footer{background:var(--forest);color:var(--cream)}
 
 .success-card .track-order-link{display:block;margin:0 auto 10px;padding:12px 18px;background:#D4AF37;color:#17452F;font-size:12px;font-weight:700}
 .success-card button{display:block;margin:0 auto}
+
+.site{--gold:var(--brand-accent,#c5a16a)}.site .topline{background:var(--brand-primary,#171714)}.site .primary-link{background:var(--brand-accent,#c5a16a)}.site .order-strip{background:var(--brand-accent,#c5a16a)}.site .brand-mark span,.site .footer-brand span{color:var(--brand-accent,#c5a16a)}.site .hero-stamp{border-color:color-mix(in srgb,var(--brand-accent,#c5a16a) 65%,transparent);color:var(--brand-accent,#c5a16a)}
