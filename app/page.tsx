@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import { ArrowUpRight, Clock3, MapPin, Phone, Instagram, Languages, ShoppingBag } from "lucide-react";
 
@@ -43,8 +44,8 @@ export default function Home() {
   const rtl = locale === "ar";
 
   return (
-    <main className={rtl ? "site rtl" : "site"} dir={rtl ? "rtl" : "ltr"}>
-      <div className="topline"><span>ASIL AL TAWOOK</span><span>JEDDAH · SAUDI ARABIA</span></div>
+    <main className={rtl ? "site rtl" : "site"} dir={rtl ? "rtl" : "ltr"} style={{"--brand-primary":brand.primary_color,"--brand-accent":brand.accent_color} as CSSProperties}>
+      <div className="topline"><span>{brand.restaurant_name_en}</span><span>{brand.address_en.toUpperCase()}</span></div>
       <header className="header">
         <a className="brand" href="/" aria-label="ASIL AL TAWOOK home">
           {brand.logo_url ? <img className="brand-logo-image" src={brand.logo_url} alt={brand.restaurant_name_en}/> : <span className="brand-mark">A<span>.</span></span>}
@@ -78,7 +79,7 @@ export default function Home() {
       </section>
 
       <footer id="contact">
-        <div><div className="footer-brand">ASIL AL TAWOOK<span>.</span></div><p>{t.contact}</p></div>
+        <div><div className="footer-brand">{brand.restaurant_name_en}<span>.</span></div><p>{t.contact}</p></div>
         <div className="footer-links">
           <a href={`tel:${brand.phone}`}><Phone size={16}/>{brand.phone}</a>
           <a href={brand.maps_url} target="_blank" rel="noreferrer"><MapPin size={16}/>Google Maps</a>
