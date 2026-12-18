@@ -108,3 +108,10 @@ footer{background:var(--forest);color:var(--cream)}
 .success-card button{display:block;margin:0 auto}
 
 .site{--gold:var(--brand-accent,#c5a16a)}.site .topline{background:var(--brand-primary,#171714)}.site .primary-link{background:var(--brand-accent,#c5a16a)}.site .order-strip{background:var(--brand-accent,#c5a16a)}.site .brand-mark span,.site .footer-brand span{color:var(--brand-accent,#c5a16a)}.site .hero-stamp{border-color:color-mix(in srgb,var(--brand-accent,#c5a16a) 65%,transparent);color:var(--brand-accent,#c5a16a)}
+
+
+/* Compact restaurant logo beside the name in the header */
+.site .header .brand{position:relative;z-index:5;flex-shrink:0}
+.site .header .brand-logo-image{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:contain;object-position:center;border-radius:50%;padding:3px;background:var(--cream);border:1px solid var(--brand-accent,#D4AF37);box-shadow:0 2px 10px rgba(23,69,47,.14)}
+.site .header .brand-name{display:block;line-height:1.35;color:var(--brand-primary,#17452F)}
+@media(max-width:700px){.site .header .brand-logo-image{width:36px;height:36px;flex-basis:36px;padding:2px}.site .header .brand{gap:8px}}
