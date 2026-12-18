@@ -87,10 +87,6 @@ export default function MenuExperience() {
       <button className="cart-trigger" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/>{t.cart}<i>{cart.reduce((s,l)=>s+l.quantity,0)}</i></button>
     </header>
     <section className="menu-intro"><span>FRESH FROM THE GRILL</span><h1>{t.menu}</h1><p>{t.subtitle}</p></section>
-    <div className="order-mode">
-      <button className={orderType==="dine_in"?"selected":""} onClick={()=>setOrderType("dine_in")}>{t.dine}</button>
-      <button className={orderType==="pickup"?"selected":""} onClick={()=>setOrderType("pickup")}>{t.pickup}</button>
-    </div>
     {loading ? <p className="menu-message">{t.loading}</p> : error==="missing-env" || error==="load" ? <p className="menu-message">{t.unavailable}</p> :
       <><nav className="category-tabs"><button className={category==="all"?"active":""} onClick={()=>setCategory("all")}>{t.all}</button>{categories.map(c=><button key={c.id} className={category===c.id?"active":""} onClick={()=>setCategory(c.id)}>{rtl?c.name_ar:c.name_en}</button>)}</nav>
       {items.length===0 ? <p className="menu-message">{t.noItems}</p> : <section className="menu-grid">{visibleItems.map(item=><article className="menu-card" key={item.id}>
