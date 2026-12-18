@@ -15,6 +15,7 @@ type CartLine = { item: MenuItem; quantity: number };
 export default function MenuExperience() {
   const [locale, setLocale] = useState<"en" | "ar">("en");
   const [categories, setCategories] = useState<Category[]>([]);
+  const [restaurantBrand, setRestaurantBrand] = useState<{nameEn:string;nameAr:string;logoUrl:string|null}>({nameEn:"ASIL AL TAWOOK",nameAr:"أصيل الطاووق",logoUrl:null});
   const [items, setItems] = useState<MenuItem[]>([]);
   const [category, setCategory] = useState("all");
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -46,10 +47,12 @@ export default function MenuExperience() {
     if (!supabase) { setLoading(false); setError("missing-env"); return; }
     Promise.all([
       supabase.from("menu_categories").select("id,name_en,name_ar,sort_order").eq("is_active",true).order("sort_order"),
-      supabase.from("menu_items").select("id,category_id,name_en,name_ar,description_en,description_ar,price_sar,image_url,sort_order").eq("is_available",true).order("sort_order")
-    ]).then(([cats, menu]) => {
+      supabase.from("menu_items").select("id,category_id,name_en,name_ar,description_en,description_ar,price_sar,image_url,sort_order").eq("is_available",true).order("sort_order"),
+      supabase.from("restaurant_branding").select("restaurant_name_en,restaurant_name_ar,logo_url").eq("id",true).maybeSingle()
+    ]).then(([cats, menu, branding]) => {
       if (cats.error || menu.error) setError("load");
       else { setCategories(cats.data || []); setItems(menu.data || []); }
+      if (branding.data) setRestaurantBrand({nameEn:branding.data.restaurant_name_en || "ASIL AL TAWOOK",nameAr:branding.data.restaurant_name_ar || "أصيل الطاووق",logoUrl:branding.data.logo_url || null});
       setLoading(false);
     });
   }, []);
@@ -79,7 +82,7 @@ export default function MenuExperience() {
 
   return <section className="ordering" dir={rtl ? "rtl" : "ltr"}>
     <header className="ordering-header">
-      <a href="/" className="ordering-brand"><span>A.</span><b>ASIL AL TAWOOK<small>أصيل الطاووق</small></b></a>
+      <a href="/" className="ordering-brand">{restaurantBrand.logoUrl ? <img src={restaurantBrand.logoUrl} alt={restaurantBrand.nameEn}/> : <span>A.</span>}<b>{restaurantBrand.nameEn}<small>{restaurantBrand.nameAr}</small></b></a>
       <a className="menu-language" href="/loyalty">{rtl ? "بطاقة الولاء" : "Loyalty"}</a><button className="menu-language" onClick={() => setLocale(rtl ? "en" : "ar")}>{rtl ? "English" : "العربية"}</button>
       <button className="cart-trigger" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/>{t.cart}<i>{cart.reduce((s,l)=>s+l.quantity,0)}</i></button>
     </header>
