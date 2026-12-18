@@ -186,3 +186,26 @@ footer{background:var(--forest);color:var(--cream)}
 .site .footer-brand{color:#F4F0E6}
 .site .header .brand-name{color:#17452F}
 .site .header .language{color:#17452F}
+
+
+/* Cream-coloured menu tabs for clear, consistent contrast */
+.site .order-mode button,
+.site .category-tabs button,
+.site .menu-language{
+  background:#F4F0E6 !important;
+  color:#17452F !important;
+  border:1px solid #D4AF37 !important;
+}
+.site .order-mode button.selected,
+.site .category-tabs button.active{
+  background:#F4F0E6 !important;
+  color:#17452F !important;
+  border:2px solid #A66F45 !important;
+  font-weight:700;
+}
+.site .order-mode button:hover,
+.site .category-tabs button:hover,
+.site .menu-language:hover{
+  background:#E8E1D2 !important;
+  color:#17452F !important;
+}
