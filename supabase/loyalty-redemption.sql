@@ -52,6 +52,7 @@ begin
   update public.loyalty_members
   set rewards_available = rewards_available - 1,
       stamps = 0,
+      completed_orders = 0,
       updated_at = now()
   where phone_digits = v_phone;
 
