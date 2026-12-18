@@ -82,7 +82,7 @@ export default function CashierPage() {
     const { data, error: redeemError } = await supabase.rpc("cashier_redeem_loyalty_reward", { p_phone: loyaltyPhone });
     setLoyaltyBusy(false);
     if (redeemError) { setLoyaltyError(redeemError.message); return; }
-    const result = data as { reward_title_en?: string; reward_title_ar?: string; rewards_remaining?: number } | null;
+    const result = data as { success?: boolean; reward_title_en?: string; reward_title_ar?: string; rewards_remaining?: number } | null;
     if (!result?.success && !result?.reward_title_en) { setLoyaltyError("The reward could not be redeemed."); return; }
     setLoyaltyMessage(`Redeemed: ${result.reward_title_en} / ${result.reward_title_ar}. Remaining rewards: ${result.rewards_remaining ?? 0}.`);
     setLoyaltyPhone("");
