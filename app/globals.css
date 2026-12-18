@@ -274,3 +274,18 @@ footer{background:var(--forest);color:var(--cream)}
   .site .ordering-header .cart-trigger{padding:6px 7px;font-size:9px;gap:4px;white-space:nowrap}
   .site .ordering-header .cart-trigger svg{width:14px;height:14px}
 }
+
+
+/* Make the menu title banner more compact */
+.site .menu-intro{
+  padding:24px 14px 14px;
+}
+.site .menu-intro>span{font-size:8px;letter-spacing:2px}
+.site .menu-intro h1{font-size:36px;margin:7px 0 5px;line-height:1.05}
+.site .menu-intro p{font-size:11px;margin:4px 0 0}
+@media(max-width:700px){
+  .site .menu-intro{padding:12px 10px 8px}
+  .site .menu-intro>span{font-size:7px;letter-spacing:1.3px}
+  .site .menu-intro h1{font-size:24px;margin:3px 0;line-height:1.05}
+  .site .menu-intro p{font-size:9px;margin:2px 0 0}
+}
