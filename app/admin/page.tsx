@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { ChartNoAxesCombined, QrCode, Gift, Palette, ChefHat, CreditCard, Utensils, LayoutDashboard, ArrowUpRight, Plus, LogOut } from "lucide-react";
+import { ChartNoAxesCombined, QrCode, Gift, Palette, ChefHat, CreditCard, Utensils, LayoutDashboard, ArrowUpRight, Plus, LogOut, Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import "./admin.css";
@@ -151,6 +151,7 @@ export default function AdminDashboardPage() {
       <div className="admin-sidebar-label">WORKSPACE</div>
       <nav className="admin-sidebar-nav" aria-label="Admin sections">
         <a className="active" href="/admin"><LayoutDashboard size={18}/><span>Overview</span><i>●</i></a>
+        <a href="/admin/notifications"><Bell size={18}/><span>Notifications</span><ArrowUpRight size={14}/></a>
         <a href="/admin/reports"><ChartNoAxesCombined size={18}/><span>Daily Sales Report</span><ArrowUpRight size={14}/></a>
         <a href="/admin/qr-codes"><QrCode size={18}/><span>QR Codes</span><ArrowUpRight size={14}/></a>
         <a href="/admin/loyalty"><Gift size={18}/><span>Loyalty</span><ArrowUpRight size={14}/></a>
