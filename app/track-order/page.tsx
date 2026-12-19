@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import "./tracking.css";
 
+type CustomerNotice = { id: string; event_key: string; title_en: string; title_ar: string; body_en: string; body_ar: string; created_at: string; };
+
 type TrackedOrder = {
   order_number: number;
   order_type: "dine_in" | "pickup";
@@ -27,6 +29,8 @@ export default function TrackOrderPage() {
   const [orderNumber, setOrderNumber] = useState("");
   const [phone, setPhone] = useState("");
   const [order, setOrder] = useState<TrackedOrder | null>(null);
+  const [notifications, setNotifications] = useState<CustomerNotice[]>([]);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | "unsupported">("default");
   const [locale, setLocale] = useState<"en" | "ar">("en");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -64,7 +68,7 @@ export default function TrackOrderPage() {
     return () => window.clearInterval(timer);
   }, [order, lookup]);
 
-  const currentIndex = order ? steps.findIndex(step => step.key === order.status) : -1;
+  async function enableCustomerBrowserAlerts() {\n    if (!("Notification" in window)) { setNotificationPermission("unsupported"); return; }\n    const result = await Notification.requestPermission();\n    setNotificationPermission(result);\n    if (result === "granted") new Notification("ASIL AL TAWOOK", { body: rtl ? "تم تفعيل تنبيهات الطلب." : "Order notifications are enabled." });\n  }\n\n  const currentIndex = order ? steps.findIndex(step => step.key === order.status) : -1;
   const statusText = order?.status === "cancelled"
     ? (rtl ? "تم إلغاء الطلب" : "Order cancelled")
     : (currentIndex >= 0 ? (rtl ? steps[currentIndex].ar : steps[currentIndex].en) : "");
@@ -86,7 +90,7 @@ export default function TrackOrderPage() {
         <div className="tracking-result-head"><div><small>{rtl ? "رقم الطلب" : "ORDER NUMBER"}</small><h2>#{order.order_number}</h2></div><span className={order.status === "cancelled" ? "status-cancelled" : "status-live"}>{statusText}</span></div>
         <p className="tracking-type">{order.order_type === "dine_in" ? (rtl ? `تناول الطعام · الطاولة ${order.table_number || "—"}` : `Dine in · Table ${order.table_number || "—"}`) : (rtl ? "استلام من المطعم" : "Pickup")}</p>
         {order.status === "cancelled" ? <p className="tracking-cancelled">{rtl ? "يرجى التواصل مع المطعم للمساعدة." : "Please contact the restaurant for assistance."}</p> : <div className="tracking-progress">{steps.map((step,index)=><div className={index <= currentIndex ? "tracking-step done" : "tracking-step"} key={step.key}><span className="tracking-dot">{index < currentIndex ? "✓" : index + 1}</span><div><b>{rtl ? step.ar : step.en}</b><small>{rtl ? step.noteAr : step.note}</small></div></div>)}</div>}
-        <div className="tracking-items"><h3>{rtl ? "تفاصيل الطلب" : "Order details"}</h3>{order.items.map((item,index)=><div key={index}><span>{item.quantity} × {rtl ? item.name_ar : item.name_en}</span></div>)}</div>
+        <section className="tracking-notifications"><div className="tracking-notifications-head"><div><h3>{rtl ? "إشعارات الطلب" : "Order notifications"}</h3><p>{rtl ? "آخر تحديثات طلبك" : "Updates linked securely to this order and mobile number."}</p></div>{notificationPermission === "default" && <button type="button" onClick={() => void enableCustomerBrowserAlerts()}>{rtl ? "تفعيل التنبيهات" : "Enable alerts"}</button>}</div>{notifications.length === 0 ? <p className="tracking-no-notifications">{rtl ? "ستظهر تحديثات طلبك هنا." : "Order updates will appear here."}</p> : notifications.map(n => <article className="tracking-notification" key={n.id}><span>✓</span><div><b>{rtl ? n.title_ar : n.title_en}</b><p>{rtl ? n.body_ar : n.body_en}</p><time>{new Date(n.created_at).toLocaleString(rtl ? "ar-SA" : "en-SA", { dateStyle: "medium", timeStyle: "short" })}</time></div></article>)}</section>\n        <div className="tracking-items"><h3>{rtl ? "تفاصيل الطلب" : "Order details"}</h3>{order.items.map((item,index)=><div key={index}><span>{item.quantity} × {rtl ? item.name_ar : item.name_en}</span></div>)}</div>
         <footer className="tracking-total"><span>{rtl ? "الإجمالي" : "Total"}</span><b>{Number(order.total_sar).toFixed(2)} {rtl ? "ر.س" : "SAR"}</b></footer>
         <p className="tracking-refresh">{rtl ? "يتم تحديث الحالة تلقائياً كل 10 ثوانٍ." : "Status refreshes automatically every 10 seconds."}</p>
       </article>}
