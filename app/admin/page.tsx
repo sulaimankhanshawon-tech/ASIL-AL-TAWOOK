@@ -107,6 +107,31 @@ export default function AdminDashboardPage() {
     setCategoryDraft({ name_en: "", name_ar: "" }); setMessage("Category created."); await load();
   }
 
+  async function deleteCategory(category: Category) {
+    if (!supabase) return;
+    setError(""); setMessage("");
+    setBusy(true);
+    const { count, error: countError } = await supabase
+      .from("menu_items")
+      .select("id", { count: "exact", head: true })
+      .eq("category_id", category.id);
+    if (countError) { setBusy(false); setError(countError.message); return; }
+    if ((count || 0) > 0) {
+      setBusy(false);
+      setError(`Cannot delete "${category.name_en}" because it still contains ${count} product(s). Move those products to another category or delete them separately first.`);
+      return;
+    }
+    if (!window.confirm(`Delete the empty category "${category.name_en}" / "${category.name_ar}"?`)) {
+      setBusy(false); return;
+    }
+    const { error: deleteError } = await supabase.from("menu_categories").delete().eq("id", category.id);
+    setBusy(false);
+    if (deleteError) { setError(deleteError.message); return; }
+    if (filter === category.id) setFilter("all");
+    setMessage("Category deleted. No products were deleted.");
+    await load();
+  }
+
   async function toggleAvailability(item: Item) {
     if (!supabase) return;
     const { error: updateError } = await supabase.from("menu_items").update({ is_available: !item.is_available, updated_at: new Date().toISOString() }).eq("id", item.id);
@@ -150,7 +175,15 @@ export default function AdminDashboardPage() {
           <label className="admin-check"><input type="checkbox" checked={draft.is_available} onChange={e=>setDraft({...draft,is_available:e.target.checked})}/> Available on customer menu</label>
           <button className="admin-primary" disabled={busy}>{busy ? "Saving…" : uploading ? "Uploading photo…" : selected ? "Save changes" : "Create product"}</button>
         </form>
-        <div className="admin-category-box"><h3>Add category</h3><form onSubmit={addCategory} className="admin-form"><label>Category name (English)<input value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})} required/></label><label>اسم القسم (العربية)<input dir="rtl" value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})} required/></label><button className="admin-outline" disabled={busy}>＋ Create category</button></form></div>
+        <div className="admin-category-box"><h3>Add category</h3><form onSubmit={addCategory} className="admin-form"><label>Category name (English)<input value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})} required/></label><label>اسم القسم (العربية)<input dir="rtl" value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})} required/></label><button className="admin-outline" disabled={busy}>＋ Create category</button></form>
+          <div className="admin-category-list"><h4>Existing categories</h4>{categories.map(category => {
+            const productCount = items.filter(item => item.category_id === category.id).length;
+            return <div className="admin-category-row" key={category.id}>
+              <span><b>{category.name_en}</b><small>{category.name_ar} · {productCount} product(s)</small></span>
+              <button type="button" className="admin-text-button admin-danger-button" disabled={busy || productCount > 0} title={productCount > 0 ? "Move or delete products first" : "Delete empty category"} onClick={() => deleteCategory(category)}>Delete</button>
+            </div>;
+          })}</div>
+        </div>
       </div>
       <div className="admin-list-panel">
         <div className="admin-section-heading"><div><p className="admin-kicker">YOUR MENU</p><h2>Products</h2></div><button className="admin-outline" onClick={load}>Refresh</button></div>
