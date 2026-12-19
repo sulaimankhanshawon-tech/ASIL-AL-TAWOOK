@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { createBrowserPushSubscription } from "@/lib/push";
 import "./tracking.css";
 
 type CustomerNotice = {
@@ -29,6 +30,7 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [notifications, setNotifications] = useState<CustomerNotice[]>([]);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | "unsupported">("default");
+  const [pushStatus, setPushStatus] = useState("");
   const [locale, setLocale] = useState<"en" | "ar">("en");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -119,10 +121,10 @@ export default function TrackOrderPage() {
         {order.status === "cancelled" ? <p className="tracking-cancelled">{rtl ? "يرجى التواصل مع المطعم للمساعدة." : "Please contact the restaurant for assistance."}</p> : <div className="tracking-progress">{steps.map((step,index)=><div className={index <= currentIndex ? "tracking-step done" : "tracking-step"} key={step.key}><span className="tracking-dot">{index < currentIndex ? "✓" : index + 1}</span><div><b>{rtl ? step.ar : step.en}</b><small>{rtl ? step.noteAr : step.note}</small></div></div>)}</div>}
         <section className="tracking-notifications">
           <div className="tracking-notifications-head"><div><h3>{rtl ? "إشعارات الطلب" : "Order notifications"}</h3><p>{rtl ? "آخر تحديثات طلبك" : "Updates linked securely to this order and mobile number."}</p></div>
-            {notificationPermission === "default" && <button type="button" onClick={() => void enableCustomerBrowserAlerts()}>{rtl ? "تفعيل التنبيهات" : "Enable alerts"}</button>}
-            {notificationPermission === "denied" && <small>{rtl ? "التنبيهات محظورة من إعدادات المتصفح." : "Browser alerts are blocked in browser settings."}</small>}
+            {<button type="button" onClick={() => void enableCustomerPush()}>{rtl ? "تفعيل إشعارات الهاتف" : "Enable phone notifications"}</button>}
+            {notificationPermission === "denied" && <small>{rtl ? "التنبيهات محظورة من إعدادات المتصفح." : "Notifications are blocked in browser settings."}</small>}
           </div>
-          {notifications.length === 0 ? <p className="tracking-no-notifications">{rtl ? "ستظهر تحديثات طلبك هنا." : "Order updates will appear here."}</p> : notifications.map(n => <article className="tracking-notification" key={n.id}><span>✓</span><div><b>{rtl ? n.title_ar : n.title_en}</b><p>{rtl ? n.body_ar : n.body_en}</p><time>{new Date(n.created_at).toLocaleString(rtl ? "ar-SA" : "en-SA", { dateStyle: "medium", timeStyle: "short" })}</time></div></article>)}
+          {pushStatus && <p className="tracking-push-status">{pushStatus}</p>}\n          {notifications.length === 0 ? <p className="tracking-no-notifications">{rtl ? "ستظهر تحديثات طلبك هنا." : "Order updates will appear here."}</p> : notifications.map(n => <article className="tracking-notification" key={n.id}><span>✓</span><div><b>{rtl ? n.title_ar : n.title_en}</b><p>{rtl ? n.body_ar : n.body_en}</p><time>{new Date(n.created_at).toLocaleString(rtl ? "ar-SA" : "en-SA", { dateStyle: "medium", timeStyle: "short" })}</time></div></article>)}
         </section>
         <div className="tracking-items"><h3>{rtl ? "تفاصيل الطلب" : "Order details"}</h3>{order.items.map((item,index)=><div key={index}><span>{item.quantity} × {rtl ? item.name_ar : item.name_en}</span></div>)}</div>
         <footer className="tracking-total"><span>{rtl ? "الإجمالي" : "Total"}</span><b>{Number(order.total_sar).toFixed(2)} {rtl ? "ر.س" : "SAR"}</b></footer>
