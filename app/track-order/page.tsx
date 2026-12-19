@@ -38,11 +38,11 @@ export default function TrackOrderPage() {
     if ("Notification" in window) setNotificationPermission(Notification.permission);
     else setNotificationPermission("unsupported");
     const value = new URLSearchParams(window.location.search).get("order");
-    if (value && /^\\d+$/.test(value)) setOrderNumber(value);
+    if (value && /^\d+$/.test(value)) setOrderNumber(value);
   }, []);
 
   const lookup = useCallback(async (quiet = false) => {
-    if (!supabase || !/^\\d+$/.test(orderNumber) || phone.replace(/\\D/g, "").length < 9) {
+    if (!supabase || !/^\d+$/.test(orderNumber) || phone.replace(/\D/g, "").length < 9) {
       if (!quiet) setError(rtl ? "يرجى إدخال رقم الطلب ورقم جوال صحيح." : "Enter your order number and a valid mobile number.");
       return;
     }
@@ -108,7 +108,7 @@ export default function TrackOrderPage() {
     <section className="tracking-hero"><span>ASIL AL TAWOOK · ORDER SERVICE</span><h1>{rtl ? "تتبع طلبك" : "Track your order"}</h1><p>{rtl ? "أدخل رقم الطلب ورقم الجوال لمتابعة حالة طلبك مباشرة." : "Enter your order number and mobile number to see live updates."}</p></section>
     <section className="tracking-content">
       <form className="tracking-form" onSubmit={e => { e.preventDefault(); void lookup(); }}>
-        <label>{rtl ? "رقم الطلب" : "Order number"}<input inputMode="numeric" value={orderNumber} onChange={e => setOrderNumber(e.target.value.replace(/\\D/g, ""))} placeholder="e.g. 1024" required /></label>
+        <label>{rtl ? "رقم الطلب" : "Order number"}<input inputMode="numeric" value={orderNumber} onChange={e => setOrderNumber(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 1024" required /></label>
         <label>{rtl ? "رقم الجوال المستخدم عند الطلب" : "Mobile number used for the order"}<input inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="05XXXXXXXX" required /></label>
         {error && <p className="tracking-error">{error}</p>}
         <button type="submit" disabled={loading}>{loading ? (rtl ? "جاري البحث…" : "Checking…") : (rtl ? "عرض حالة الطلب" : "Track order")}</button>
