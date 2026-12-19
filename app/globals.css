@@ -436,3 +436,24 @@ footer{background:var(--forest);color:var(--cream)}
   .site .footer-links{gap:16px 12px}
   .site .copyright{grid-column:1}
 }
+
+
+/* Homepage polish: remove the thin top strip and make the hero stamp warm orange */
+.site > .topline{display:none !important}
+.site .ordering-header{top:0 !important}
+.site .hero{margin-top:76px !important}
+.site .hero-stamp{
+  border-color:rgba(240,112,40,.92) !important;
+  color:#F07828 !important;
+  background:rgba(23,69,47,.12);
+  text-shadow:0 1px 5px rgba(0,0,0,.35);
+}
+@media(max-width:700px){
+  .site .ordering-header{top:0 !important}
+  .site .hero{margin-top:56px !important}
+  .site .hero-stamp{
+    border-color:#F07828 !important;
+    color:#F07828 !important;
+    background:rgba(23,69,47,.16);
+  }
+}
