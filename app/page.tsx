@@ -78,14 +78,21 @@ export default function Home() {
       </section>
 
       <footer id="contact">
-        <div><div className="footer-brand">{brand.restaurant_name_en}<span>.</span></div><p>{t.contact}</p></div>
+        <div className="footer-brand-block">
+          <div className="footer-brand-lockup">
+            {brand.logo_url ? <img className="footer-logo-image" src={brand.logo_url} alt={brand.restaurant_name_en}/> : <span className="footer-logo-fallback">A.</span>}
+            <div className="footer-brand">{brand.restaurant_name_en}<span>.</span><small>{brand.restaurant_name_ar}</small></div>
+          </div>
+          <p className="footer-slogan">{rtl ? "تعال جائعاً. وغادر سعيداً." : "Come hungry. Leave happy."}</p>
+          <p className="footer-thanks">{rtl ? "شكراً لاختياركم لنا." : "Thank you for choosing us."}</p>
+        </div>
         <div className="footer-links">
           <a href={`tel:${brand.phone}`}><Phone size={16}/>{brand.phone}</a>
           <a href={brand.maps_url} target="_blank" rel="noreferrer"><MapPin size={16}/>Google Maps</a>
           <a href={brand.instagram_url} target="_blank" rel="noreferrer"><Instagram size={16}/>Instagram</a>
           <a href={brand.tiktok_url} target="_blank" rel="noreferrer">TikTok <ArrowUpRight size={15}/></a>{brand.review_url && <a href={brand.review_url} target="_blank" rel="noreferrer">Leave a review <ArrowUpRight size={15}/></a>}
         </div>
-        <div className="copyright">© {new Date().getFullYear()} ASIL AL TAWOOK</div>
+        <div className="copyright">© {new Date().getFullYear()} {brand.restaurant_name_en}</div>
       </footer>
     </main>
   );
