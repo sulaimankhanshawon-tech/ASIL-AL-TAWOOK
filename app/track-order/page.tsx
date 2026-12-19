@@ -88,12 +88,22 @@ export default function TrackOrderPage() {
     return () => window.clearInterval(timer);
   }, [order, lookup]);
 
-  async function enableCustomerBrowserAlerts() {
-    if (!("Notification" in window)) { setNotificationPermission("unsupported"); return; }
-    const result = await Notification.requestPermission();
-    setNotificationPermission(result);
-    if (result === "granted") {
-      try { new Notification("ASIL AL TAWOOK", { body: rtl ? "تم تفعيل تنبيهات الطلب." : "Order notifications are enabled." }); } catch { /* Browser may suppress notifications. */ }
+  async function enableCustomerPush() {
+    if (!supabase || !order) return;
+    setPushStatus(rtl ? "جارٍ التفعيل…" : "Enabling…");
+    try {
+      const subscription = await createBrowserPushSubscription();
+      const keys = subscription.keys;
+      if (!subscription.endpoint || !keys?.p256dh || !keys?.auth) throw new Error("Browser did not return a complete push subscription.");
+      const { error: saveError } = await supabase.rpc("save_customer_push_subscription", {
+        p_order_number: Number(orderNumber), p_customer_phone: phone,
+        p_endpoint: subscription.endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth
+      });
+      if (saveError) throw saveError;
+      setNotificationPermission("granted");
+      setPushStatus(rtl ? "تم تفعيل إشعارات الهاتف لهذا الطلب." : "Background phone notifications enabled for this order.");
+    } catch (e) {
+      setPushStatus(e instanceof Error ? e.message : "Could not enable phone notifications.");
     }
   }
 
