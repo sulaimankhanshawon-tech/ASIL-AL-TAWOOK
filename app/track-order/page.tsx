@@ -134,7 +134,8 @@ export default function TrackOrderPage() {
             {<button type="button" onClick={() => void enableCustomerPush()}>{rtl ? "تفعيل إشعارات الهاتف" : "Enable phone notifications"}</button>}
             {notificationPermission === "denied" && <small>{rtl ? "التنبيهات محظورة من إعدادات المتصفح." : "Notifications are blocked in browser settings."}</small>}
           </div>
-          {pushStatus && <p className="tracking-push-status">{pushStatus}</p>}\n          {notifications.length === 0 ? <p className="tracking-no-notifications">{rtl ? "ستظهر تحديثات طلبك هنا." : "Order updates will appear here."}</p> : notifications.map(n => <article className="tracking-notification" key={n.id}><span>✓</span><div><b>{rtl ? n.title_ar : n.title_en}</b><p>{rtl ? n.body_ar : n.body_en}</p><time>{new Date(n.created_at).toLocaleString(rtl ? "ar-SA" : "en-SA", { dateStyle: "medium", timeStyle: "short" })}</time></div></article>)}
+          {pushStatus && <p className="tracking-push-status">{pushStatus}</p>}
+          {notifications.length === 0 ? <p className="tracking-no-notifications">{rtl ? "ستظهر تحديثات طلبك هنا." : "Order updates will appear here."}</p> : notifications.map(n => <article className="tracking-notification" key={n.id}><span>✓</span><div><b>{rtl ? n.title_ar : n.title_en}</b><p>{rtl ? n.body_ar : n.body_en}</p><time>{new Date(n.created_at).toLocaleString(rtl ? "ar-SA" : "en-SA", { dateStyle: "medium", timeStyle: "short" })}</time></div></article>)}
         </section>
         <div className="tracking-items"><h3>{rtl ? "تفاصيل الطلب" : "Order details"}</h3>{order.items.map((item,index)=><div key={index}><span>{item.quantity} × {rtl ? item.name_ar : item.name_en}</span></div>)}</div>
         <footer className="tracking-total"><span>{rtl ? "الإجمالي" : "Total"}</span><b>{Number(order.total_sar).toFixed(2)} {rtl ? "ر.س" : "SAR"}</b></footer>
