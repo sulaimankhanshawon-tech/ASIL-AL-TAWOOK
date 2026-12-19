@@ -16,3 +16,5 @@
 .tracking-page[dir=rtl] .tracking-notification{direction:rtl}
 .tracking-page[dir=rtl] .tracking-notifications-head{direction:rtl}
 @media(max-width:600px){.tracking-notifications{padding:13px}.tracking-notifications-head{align-items:flex-start}.tracking-notifications-head h3{font-size:19px}}
+
+.tracking-push-status{font-size:10px;line-height:1.5;color:#17452F;background:#e8eee4;padding:9px;margin:10px 0 0}
