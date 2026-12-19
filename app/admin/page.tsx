@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { ChartNoAxesCombined, QrCode, Gift, Palette, ChefHat, CreditCard, Utensils } from "lucide-react";
+import { ChartNoAxesCombined, QrCode, Gift, Palette, ChefHat, CreditCard, Utensils, LayoutDashboard, ArrowUpRight, Plus, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import "./admin.css";
@@ -143,58 +143,93 @@ export default function AdminDashboardPage() {
   if (!ready) return <main className="admin-shell"><p className="admin-muted">{error || "Checking administrator access…"}</p></main>;
 
   return <main className="admin-dashboard">
-    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant management · إدارة المطعم</small></div><button className="admin-outline" onClick={signOut}>Sign out</button></header>
-    <section className="admin-welcome"><div><p className="admin-kicker">CONTROL CENTRE</p><h1>Menu management</h1><p>Manage products, prices and what customers can order.</p></div><div className="admin-welcome-actions"><button className="admin-primary" onClick={newItem}>＋ Add product</button></div></section>
-    <section className="admin-module-grid" aria-label="Restaurant management sections">
-      <a className="admin-module-card admin-module-featured" href="/admin/reports"><span className="admin-module-icon"><ChartNoAxesCombined size={22}/></span><span className="admin-module-copy"><b>Daily Sales Report</b><small>Revenue, payments and daily PDF reports</small></span><span className="admin-module-arrow">↗</span></a>
-      <a className="admin-module-card" href="/admin/qr-codes"><span className="admin-module-icon"><QrCode size={22}/></span><span className="admin-module-copy"><b>QR Codes</b><small>Table and pickup QR codes</small></span><span className="admin-module-arrow">↗</span></a>
-      <a className="admin-module-card" href="/admin/loyalty"><span className="admin-module-icon"><Gift size={22}/></span><span className="admin-module-copy"><b>Loyalty</b><small>Stamps and customer rewards</small></span><span className="admin-module-arrow">↗</span></a>
-      <a className="admin-module-card" href="/admin/branding"><span className="admin-module-icon"><Palette size={22}/></span><span className="admin-module-copy"><b>Branding</b><small>Logo, cover, colours and contact details</small></span><span className="admin-module-arrow">↗</span></a>
-      <a className="admin-module-card" href="/admin/kitchen"><span className="admin-module-icon"><ChefHat size={22}/></span><span className="admin-module-copy"><b>Kitchen Display</b><small>Live orders and preparation status</small></span><span className="admin-module-arrow">↗</span></a>
-      <a className="admin-module-card" href="/admin/cashier"><span className="admin-module-icon"><CreditCard size={22}/></span><span className="admin-module-copy"><b>Cashier / POS</b><small>Payments, orders and loyalty redemption</small></span><span className="admin-module-arrow">↗</span></a>
-      <a className="admin-module-card admin-module-menu" href="#menu-management"><span className="admin-module-icon"><Utensils size={22}/></span><span className="admin-module-copy"><b>Menu Categories &amp; Products</b><small>Manage categories, items, prices and photos</small></span><span className="admin-module-arrow">↓</span></a>
-    </section>
-    <section className="admin-stats">
-      <article><span>Total products</span><b>{items.length}</b></article>
-      <article><span>Visible to customers</span><b>{items.filter(x=>x.is_available).length}</b></article>
-      <article><span>Hidden / price pending</span><b>{items.filter(x=>!x.is_available).length}</b></article>
-      <article><span>Categories</span><b>{categories.length}</b></article>
-    </section>
-    {(message || error) && <p className={error ? "admin-error admin-alert" : "admin-success admin-alert"}>{error || message}</p>}
-    <section className="admin-workspace" id="menu-management">
-      <div className="admin-editor">
-        <div className="admin-section-heading"><div><p className="admin-kicker">{selected ? "EDIT PRODUCT" : "NEW PRODUCT"}</p><h2>{selected ? "Update product" : "Add a product"}</h2></div>{selected && <button className="admin-outline" onClick={newItem}>Cancel</button>}</div>
-        <form className="admin-form admin-product-form" onSubmit={saveItem}>
-          <label>Product name (English)<input required value={draft.name_en} onChange={e=>setDraft({...draft,name_en:e.target.value})}/></label>
-          <label>اسم المنتج (العربية)<input required dir="rtl" value={draft.name_ar} onChange={e=>setDraft({...draft,name_ar:e.target.value})}/></label>
-          <label>Category<select value={draft.category_id} onChange={e=>setDraft({...draft,category_id:e.target.value})}><option value="">Uncategorised</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name_en} / {c.name_ar}</option>)}</select></label>
-          <div className="admin-two-col"><label>Price (SAR)<input type="number" min="0" step="0.01" required value={draft.price_sar} onChange={e=>setDraft({...draft,price_sar:e.target.value})}/></label><label>Display order<input type="number" value={draft.sort_order} onChange={e=>setDraft({...draft,sort_order:e.target.value})}/></label></div>
-          <label>Description (English)<textarea rows={2} value={draft.description_en} onChange={e=>setDraft({...draft,description_en:e.target.value})}/></label>
-          <label>الوصف (العربية)<textarea rows={2} dir="rtl" value={draft.description_ar} onChange={e=>setDraft({...draft,description_ar:e.target.value})}/></label>
-          <label>Product photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || busy} onChange={e=>uploadProductPhoto(e.target.files?.[0])}/><small>Upload JPG, PNG or WebP · Maximum 5 MB. The photo is stored in Supabase.</small></label>{draft.image_url && <div className="admin-photo-preview"><img src={draft.image_url} alt="Product preview"/><button type="button" className="admin-text-button" onClick={()=>setDraft({...draft,image_url:""})}>Remove photo</button></div>}<label>Or paste an image URL <input type="url" placeholder="https://…" value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})}/></label>
-          <label className="admin-check"><input type="checkbox" checked={draft.is_available} onChange={e=>setDraft({...draft,is_available:e.target.checked})}/> Available on customer menu</label>
-          <button className="admin-primary" disabled={busy}>{busy ? "Saving…" : uploading ? "Uploading photo…" : selected ? "Save changes" : "Create product"}</button>
-        </form>
-        <div className="admin-category-box"><h3>Add category</h3><form onSubmit={addCategory} className="admin-form"><label>Category name (English)<input value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})} required/></label><label>اسم القسم (العربية)<input dir="rtl" value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})} required/></label><button className="admin-outline" disabled={busy}>＋ Create category</button></form>
-          <div className="admin-category-list"><h4>Existing categories</h4>{categories.map(category => {
-            const productCount = items.filter(item => item.category_id === category.id).length;
-            return <div className="admin-category-row" key={category.id}>
-              <span><b>{category.name_en}</b><small>{category.name_ar} · {productCount} product(s)</small></span>
-              <button type="button" className="admin-text-button admin-danger-button" disabled={busy || productCount > 0} title={productCount > 0 ? "Move or delete products first" : "Delete empty category"} onClick={() => deleteCategory(category)}>Delete</button>
-            </div>;
-          })}</div>
+    <aside className="admin-sidebar">
+      <a className="admin-sidebar-brand" href="/" aria-label="ASIL AL TAWOOK home">
+        <span className="admin-sidebar-mark">A<span>.</span></span>
+        <span><b>ASIL AL TAWOOK</b><small>RESTAURANT CONTROL</small></span>
+      </a>
+      <div className="admin-sidebar-label">WORKSPACE</div>
+      <nav className="admin-sidebar-nav" aria-label="Admin sections">
+        <a className="active" href="/admin"><LayoutDashboard size={18}/><span>Overview</span><i>●</i></a>
+        <a href="/admin/reports"><ChartNoAxesCombined size={18}/><span>Daily Sales Report</span><ArrowUpRight size={14}/></a>
+        <a href="/admin/qr-codes"><QrCode size={18}/><span>QR Codes</span><ArrowUpRight size={14}/></a>
+        <a href="/admin/loyalty"><Gift size={18}/><span>Loyalty</span><ArrowUpRight size={14}/></a>
+        <a href="/admin/branding"><Palette size={18}/><span>Branding</span><ArrowUpRight size={14}/></a>
+        <a href="/admin/kitchen"><ChefHat size={18}/><span>Kitchen Display</span><ArrowUpRight size={14}/></a>
+        <a href="/admin/cashier"><CreditCard size={18}/><span>Cashier / POS</span><ArrowUpRight size={14}/></a>
+        <a href="#menu-management"><Utensils size={18}/><span>Menu Categories &amp; Products</span><ArrowUpRight size={14}/></a>
+      </nav>
+      <div className="admin-sidebar-bottom">
+        <div className="admin-sidebar-status"><span></span><div><b>All systems ready</b><small>Restaurant workspace</small></div></div>
+        <button className="admin-sidebar-signout" onClick={signOut}><LogOut size={16}/> Sign out</button>
+      </div>
+    </aside>
+
+    <div className="admin-main">
+      <header className="admin-mainbar">
+        <div><span className="admin-mainbar-eyebrow">ASIL AL TAWOOK <span>/</span> CONTROL CENTRE</span><b>Overview</b></div>
+        <div className="admin-mainbar-right"><span className="admin-live-indicator"><i></i> LIVE WORKSPACE</span><span className="admin-mainbar-avatar">A.</span></div>
+      </header>
+
+      <section className="admin-overview">
+        <div className="admin-overview-hero">
+          <div><p className="admin-kicker">RESTAURANT MANAGEMENT</p><h1>Your control centre.</h1><p>Everything your restaurant needs, organised in one place.</p></div>
+          <button className="admin-overview-add" onClick={newItem}><Plus size={17}/> Add product</button>
+          <div className="admin-overview-decoration">A.</div>
         </div>
-      </div>
-      <div className="admin-list-panel">
-        <div className="admin-section-heading"><div><p className="admin-kicker">YOUR MENU</p><h2>Products</h2></div><button className="admin-outline" onClick={load}>Refresh</button></div>
-        <input className="admin-search" placeholder="Search products…" value={search} onChange={e=>setSearch(e.target.value)}/>
-        <div className="admin-filters"><button className={filter==="all"?"active":""} onClick={()=>setFilter("all")}>All</button>{categories.map(c=><button key={c.id} className={filter===c.id?"active":""} onClick={()=>setFilter(c.id)}>{c.name_en}</button>)}</div>
-        <div className="admin-product-list">{filtered.map(item=><article className="admin-product-row" key={item.id}>
-          <div className="admin-product-thumb">{item.image_url ? <img src={item.image_url} alt=""/> : <span>A.</span>}</div>
-          <div className="admin-product-info"><b>{item.name_en}</b><small>{item.name_ar}</small><strong>{Number(item.price_sar).toFixed(2)} SAR</strong><span className={item.is_available?"admin-live":"admin-hidden"}>{item.is_available?"Visible to customers":"Hidden from customers"}</span></div>
-          <div className="admin-product-actions"><button className="admin-outline" onClick={()=>edit(item)}>Edit</button><button className="admin-text-button" onClick={()=>toggleAvailability(item)}>{item.is_available?"Hide":"Publish"}</button></div>
-        </article>)}</div>
-      </div>
-    </section>
+
+        {(message || error) && <p className={error ? "admin-error admin-alert" : "admin-success admin-alert"}>{error || message}</p>}
+
+        <div className="admin-overview-section-title"><div><p className="admin-kicker">AT A GLANCE</p><h2>Restaurant overview</h2></div><span>Live menu data</span></div>
+        <section className="admin-stats">
+          <article><span>Total products</span><b>{items.length}</b><small>Across your menu</small></article>
+          <article><span>Visible to customers</span><b>{items.filter(x=>x.is_available).length}</b><small>Currently published</small></article>
+          <article><span>Hidden / price pending</span><b>{items.filter(x=>!x.is_available).length}</b><small>Not shown on menu</small></article>
+          <article><span>Categories</span><b>{categories.length}</b><small>Menu groups</small></article>
+        </section>
+
+        <section className="admin-quick-actions">
+          <a href="#menu-management" className="admin-quick-card admin-quick-primary"><span className="admin-quick-icon"><Utensils size={20}/></span><span><b>Manage your menu</b><small>Products, categories, prices and photos</small></span><ArrowUpRight size={17}/></a>
+          <a href="/admin/cashier" className="admin-quick-card"><span className="admin-quick-icon"><CreditCard size={20}/></span><span><b>Open cashier / POS</b><small>Orders and payment confirmation</small></span><ArrowUpRight size={17}/></a>
+          <a href="/admin/kitchen" className="admin-quick-card"><span className="admin-quick-icon"><ChefHat size={20}/></span><span><b>Kitchen display</b><small>Monitor incoming orders</small></span><ArrowUpRight size={17}/></a>
+        </section>
+      </section>
+
+      <section className="admin-workspace" id="menu-management">
+        <div className="admin-editor">
+          <div className="admin-section-heading"><div><p className="admin-kicker">{selected ? "EDIT PRODUCT" : "NEW PRODUCT"}</p><h2>{selected ? "Update product" : "Add a product"}</h2></div>{selected && <button className="admin-outline" onClick={newItem}>Cancel</button>}</div>
+          <form className="admin-form admin-product-form" onSubmit={saveItem}>
+            <label>Product name (English)<input required value={draft.name_en} onChange={e=>setDraft({...draft,name_en:e.target.value})}/></label>
+            <label>اسم المنتج (العربية)<input required dir="rtl" value={draft.name_ar} onChange={e=>setDraft({...draft,name_ar:e.target.value})}/></label>
+            <label>Category<select value={draft.category_id} onChange={e=>setDraft({...draft,category_id:e.target.value})}><option value="">Uncategorised</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name_en} / {c.name_ar}</option>)}</select></label>
+            <div className="admin-two-col"><label>Price (SAR)<input type="number" min="0" step="0.01" required value={draft.price_sar} onChange={e=>setDraft({...draft,price_sar:e.target.value})}/></label><label>Display order<input type="number" value={draft.sort_order} onChange={e=>setDraft({...draft,sort_order:e.target.value})}/></label></div>
+            <label>Description (English)<textarea rows={2} value={draft.description_en} onChange={e=>setDraft({...draft,description_en:e.target.value})}/></label>
+            <label>الوصف (العربية)<textarea rows={2} dir="rtl" value={draft.description_ar} onChange={e=>setDraft({...draft,description_ar:e.target.value})}/></label>
+            <label>Product photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || busy} onChange={e=>uploadProductPhoto(e.target.files?.[0])}/><small>Upload JPG, PNG or WebP · Maximum 5 MB. The photo is stored in Supabase.</small></label>{draft.image_url && <div className="admin-photo-preview"><img src={draft.image_url} alt="Product preview"/><button type="button" className="admin-text-button" onClick={()=>setDraft({...draft,image_url:""})}>Remove photo</button></div>}<label>Or paste an image URL <input type="url" placeholder="https://…" value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})}/></label>
+            <label className="admin-check"><input type="checkbox" checked={draft.is_available} onChange={e=>setDraft({...draft,is_available:e.target.checked})}/> Available on customer menu</label>
+            <button className="admin-primary" disabled={busy}>{busy ? "Saving…" : uploading ? "Uploading photo…" : selected ? "Save changes" : "Create product"}</button>
+          </form>
+          <div className="admin-category-box"><h3>Manage categories</h3><form onSubmit={addCategory} className="admin-form"><label>Category name (English)<input value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})} required/></label><label>اسم القسم (العربية)<input dir="rtl" value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})} required/></label><button className="admin-outline" disabled={busy}>＋ Create category</button></form>
+            <div className="admin-category-list"><h4>Existing categories</h4>{categories.map(category => {
+              const productCount = items.filter(item => item.category_id === category.id).length;
+              return <div className="admin-category-row" key={category.id}>
+                <span><b>{category.name_en}</b><small>{category.name_ar} · {productCount} product(s)</small></span>
+                <button type="button" className="admin-text-button admin-danger-button" disabled={busy || productCount > 0} title={productCount > 0 ? "Move or delete products first" : "Delete empty category"} onClick={() => deleteCategory(category)}>Delete</button>
+              </div>;
+            })}</div>
+          </div>
+        </div>
+        <div className="admin-list-panel">
+          <div className="admin-section-heading"><div><p className="admin-kicker">YOUR MENU</p><h2>Products</h2></div><button className="admin-outline" onClick={load}>Refresh</button></div>
+          <input className="admin-search" placeholder="Search products…" value={search} onChange={e=>setSearch(e.target.value)}/>
+          <div className="admin-filters"><button className={filter==="all"?"active":""} onClick={()=>setFilter("all")}>All</button>{categories.map(c=><button key={c.id} className={filter===c.id?"active":""} onClick={()=>setFilter(c.id)}>{c.name_en}</button>)}</div>
+          <div className="admin-product-list">{filtered.map(item=><article className="admin-product-row" key={item.id}>
+            <div className="admin-product-thumb">{item.image_url ? <img src={item.image_url} alt=""/> : <span>A.</span>}</div>
+            <div className="admin-product-info"><b>{item.name_en}</b><small>{item.name_ar}</small><strong>{Number(item.price_sar).toFixed(2)} SAR</strong><span className={item.is_available?"admin-live":"admin-hidden"}>{item.is_available?"Visible to customers":"Hidden from customers"}</span></div>
+            <div className="admin-product-actions"><button className="admin-outline" onClick={()=>edit(item)}>Edit</button><button className="admin-text-button" onClick={()=>toggleAvailability(item)}>{item.is_available?"Hide":"Publish"}</button></div>
+          </article>)}</div>
+        </div>
+      </section>
+    </div>
   </main>;
 }
