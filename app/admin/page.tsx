@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ChartNoAxesCombined, QrCode, Gift, Palette, ChefHat, CreditCard, Utensils } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import "./admin.css";
@@ -118,7 +119,16 @@ export default function AdminDashboardPage() {
 
   return <main className="admin-dashboard">
     <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant management · إدارة المطعم</small></div><button className="admin-outline" onClick={signOut}>Sign out</button></header>
-    <section className="admin-welcome"><div><p className="admin-kicker">CONTROL CENTRE</p><h1>Menu management</h1><p>Manage products, prices and what customers can order.</p></div><div className="admin-welcome-actions"><a className="admin-outline admin-link-button" href="/admin/kitchen">Kitchen display ↗</a><a className="admin-outline admin-link-button" href="/admin/cashier">Cashier / POS ↗</a><a className="admin-outline admin-link-button" href="/admin/qr-codes">QR codes ↗</a><a className="admin-outline admin-link-button" href="/admin/loyalty">Loyalty ↗</a><a className="admin-outline admin-link-button" href="/admin/reports">Daily report ↗</a><a className="admin-outline admin-link-button" href="/admin/branding">Branding ↗</a><button className="admin-primary" onClick={newItem}>＋ Add product</button></div></section>
+    <section className="admin-welcome"><div><p className="admin-kicker">CONTROL CENTRE</p><h1>Menu management</h1><p>Manage products, prices and what customers can order.</p></div><div className="admin-welcome-actions"><button className="admin-primary" onClick={newItem}>＋ Add product</button></div></section>
+    <section className="admin-module-grid" aria-label="Restaurant management sections">
+      <a className="admin-module-card admin-module-featured" href="/admin/reports"><span className="admin-module-icon"><ChartNoAxesCombined size={22}/></span><span className="admin-module-copy"><b>Daily Sales Report</b><small>Revenue, payments and daily PDF reports</small></span><span className="admin-module-arrow">↗</span></a>
+      <a className="admin-module-card" href="/admin/qr-codes"><span className="admin-module-icon"><QrCode size={22}/></span><span className="admin-module-copy"><b>QR Codes</b><small>Table and pickup QR codes</small></span><span className="admin-module-arrow">↗</span></a>
+      <a className="admin-module-card" href="/admin/loyalty"><span className="admin-module-icon"><Gift size={22}/></span><span className="admin-module-copy"><b>Loyalty</b><small>Stamps and customer rewards</small></span><span className="admin-module-arrow">↗</span></a>
+      <a className="admin-module-card" href="/admin/branding"><span className="admin-module-icon"><Palette size={22}/></span><span className="admin-module-copy"><b>Branding</b><small>Logo, cover, colours and contact details</small></span><span className="admin-module-arrow">↗</span></a>
+      <a className="admin-module-card" href="/admin/kitchen"><span className="admin-module-icon"><ChefHat size={22}/></span><span className="admin-module-copy"><b>Kitchen Display</b><small>Live orders and preparation status</small></span><span className="admin-module-arrow">↗</span></a>
+      <a className="admin-module-card" href="/admin/cashier"><span className="admin-module-icon"><CreditCard size={22}/></span><span className="admin-module-copy"><b>Cashier / POS</b><small>Payments, orders and loyalty redemption</small></span><span className="admin-module-arrow">↗</span></a>
+      <a className="admin-module-card admin-module-menu" href="#menu-management"><span className="admin-module-icon"><Utensils size={22}/></span><span className="admin-module-copy"><b>Menu Categories &amp; Products</b><small>Manage categories, items, prices and photos</small></span><span className="admin-module-arrow">↓</span></a>
+    </section>
     <section className="admin-stats">
       <article><span>Total products</span><b>{items.length}</b></article>
       <article><span>Visible to customers</span><b>{items.filter(x=>x.is_available).length}</b></article>
@@ -126,7 +136,7 @@ export default function AdminDashboardPage() {
       <article><span>Categories</span><b>{categories.length}</b></article>
     </section>
     {(message || error) && <p className={error ? "admin-error admin-alert" : "admin-success admin-alert"}>{error || message}</p>}
-    <section className="admin-workspace">
+    <section className="admin-workspace" id="menu-management">
       <div className="admin-editor">
         <div className="admin-section-heading"><div><p className="admin-kicker">{selected ? "EDIT PRODUCT" : "NEW PRODUCT"}</p><h2>{selected ? "Update product" : "Add a product"}</h2></div>{selected && <button className="admin-outline" onClick={newItem}>Cancel</button>}</div>
         <form className="admin-form admin-product-form" onSubmit={saveItem}>
