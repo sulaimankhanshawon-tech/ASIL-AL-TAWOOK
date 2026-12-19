@@ -87,16 +87,16 @@ export default function Home() {
           <p className="footer-thanks">{rtl ? "شكراً لاختياركم لنا." : "Thank you for choosing us."}</p>
         </div>
         <div className="footer-contact-block">
-          <div className="footer-location">ASIL AL TAWOOK · JEDDAH</div>
+          <div className="footer-location">{rtl ? `${brand.restaurant_name_ar} · جدة` : `${brand.restaurant_name_en} · JEDDAH`}</div>
           <p className="footer-contact-heading">{rtl ? "زورونا أو تواصلوا معنا" : "Visit or contact us"}</p>
           <div className="footer-links">
             <a href={`tel:${brand.phone}`}><Phone size={16}/>{brand.phone}</a>
-            <a href={brand.maps_url} target="_blank" rel="noreferrer"><MapPin size={16}/>Google Maps</a>
-            <a href={brand.instagram_url} target="_blank" rel="noreferrer"><Instagram size={16}/>Instagram</a>
-            <a href={brand.tiktok_url} target="_blank" rel="noreferrer">TikTok <ArrowUpRight size={15}/></a>{brand.review_url && <a href={brand.review_url} target="_blank" rel="noreferrer">Leave a review <ArrowUpRight size={15}/></a>}
+            <a href={brand.maps_url} target="_blank" rel="noreferrer"><MapPin size={16}/>{rtl ? "خرائط Google" : "Google Maps"}</a>
+            <a href={brand.instagram_url} target="_blank" rel="noreferrer"><Instagram size={16}/>{rtl ? "إنستغرام" : "Instagram"}</a>
+            <a href={brand.tiktok_url} target="_blank" rel="noreferrer">{rtl ? "تيك توك" : "TikTok"} <ArrowUpRight size={15}/></a>{brand.review_url && <a href={brand.review_url} target="_blank" rel="noreferrer">{rtl ? "اترك تقييماً" : "Leave a review"} <ArrowUpRight size={15}/></a>}
           </div>
         </div>
-        <div className="copyright">© {new Date().getFullYear()} {brand.restaurant_name_en}</div>
+        <div className="copyright">© {new Date().getFullYear()} {rtl ? brand.restaurant_name_ar : brand.restaurant_name_en}</div>
       </footer>
     </main>
   );
