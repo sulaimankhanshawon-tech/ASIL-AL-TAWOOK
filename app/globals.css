@@ -450,3 +450,50 @@ footer{background:var(--forest);color:var(--cream)}
 @media(prefers-reduced-motion:reduce){
   .site .menu-intro::before,.site .menu-intro::after{animation:none}
 }
+
+
+/* Position the smoke plume beside the “FRESH FROM THE GRILL” eyebrow */
+.site .menu-intro::before{
+  left:calc(50% + 105px);
+  right:auto;
+  top:-34px;
+  width:112px;
+  height:170px;
+  opacity:.9;
+  filter:blur(7px);
+  background:
+    radial-gradient(ellipse 22% 25% at 48% 88%,rgba(255,255,245,.78) 0%,rgba(235,239,224,.42) 42%,transparent 78%),
+    radial-gradient(ellipse 28% 32% at 58% 66%,rgba(255,255,245,.68) 0%,rgba(235,239,224,.38) 44%,transparent 78%),
+    radial-gradient(ellipse 24% 34% at 38% 43%,rgba(255,255,245,.64) 0%,rgba(235,239,224,.34) 44%,transparent 78%),
+    radial-gradient(ellipse 30% 32% at 60% 18%,rgba(255,255,245,.52) 0%,rgba(235,239,224,.28) 46%,transparent 78%);
+  animation:asil-smoke-next-to-eyebrow 4.2s ease-in-out infinite;
+}
+.site .menu-intro::after{
+  left:calc(50% + 105px);
+  right:auto;
+  bottom:auto;
+  top:48px;
+  width:100px;
+  height:28px;
+  filter:blur(10px);
+  background:radial-gradient(ellipse,rgba(212,175,55,.32),transparent 72%);
+}
+@keyframes asil-smoke-next-to-eyebrow{
+  0%{transform:translate3d(0,22px,0) scale(.78);opacity:.35}
+  45%{transform:translate3d(7px,-25px,0) scale(1.05);opacity:.92}
+  100%{transform:translate3d(-5px,-78px,0) scale(1.18);opacity:.12}
+}
+@media(max-width:700px){
+  .site .menu-intro::before{
+    left:calc(50% + 82px);
+    top:-38px;
+    width:82px;
+    height:142px;
+    filter:blur(6px);
+  }
+  .site .menu-intro::after{
+    left:calc(50% + 80px);
+    top:34px;
+    width:78px;
+  }
+}
