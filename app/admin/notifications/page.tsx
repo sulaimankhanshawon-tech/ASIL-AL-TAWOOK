@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { createBrowserPushSubscription } from "@/lib/push";
 import "../admin.css";
 
 type Notice = {
@@ -18,6 +19,7 @@ export default function AdminNotificationsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
+  const [pushStatus, setPushStatus] = useState("");
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
@@ -77,10 +79,21 @@ export default function AdminNotificationsPage() {
   }
 
   async function enableBrowserNotifications() {
-    if (!("Notification" in window)) { setPermission("unsupported"); return; }
-    const result = await Notification.requestPermission();
-    setPermission(result);
-    if (result === "granted") new Notification("ASIL AL TAWOOK", { body: "Browser notifications are enabled for new orders." });
+    if (!supabase) return;
+    setPushStatus("Enabling background phone notifications…");
+    try {
+      const subscription = await createBrowserPushSubscription();
+      const keys = subscription.keys;
+      if (!subscription.endpoint || !keys?.p256dh || !keys?.auth) throw new Error("Browser did not return a complete push subscription.");
+      const { error: saveError } = await supabase.rpc("save_staff_push_subscription", {
+        p_endpoint: subscription.endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth
+      });
+      if (saveError) throw saveError;
+      setPermission("granted");
+      setPushStatus("Background phone notifications enabled for this staff device.");
+    } catch (e) {
+      setPushStatus(e instanceof Error ? e.message : "Could not enable phone notifications.");
+    }
   }
 
   const unread = notices.filter(n => !n.read_at).length;
@@ -90,8 +103,9 @@ export default function AdminNotificationsPage() {
       <div><p className="admin-kicker">LIVE RESTAURANT ACTIVITY</p><h1>Notifications</h1><p>New customer orders appear here automatically.</p></div>
       <div className="staff-notification-actions"><button className="admin-outline" onClick={() => void load()}>Refresh</button><button className="admin-primary" disabled={unread === 0 || busyId === "all"} onClick={() => void markAllRead()}>{busyId === "all" ? "Updating…" : "Mark all as read"}</button></div>
     </section>
-    <section className="staff-notification-summary"><div><span>Unread notifications</span><b>{unread}</b></div><div><span>Total loaded</span><b>{notices.length}</b></div><div className="staff-browser-setting"><span>Phone / browser alerts</span><b>{permission === "granted" ? "Enabled" : permission === "denied" ? "Blocked in browser settings" : permission === "unsupported" ? "Not supported" : "Not enabled"}</b>{(permission === "default") && <button className="admin-outline" onClick={() => void enableBrowserNotifications()}>Enable alerts</button>}</div></section>
+    <section className="staff-notification-summary"><div><span>Unread notifications</span><b>{unread}</b></div><div><span>Total loaded</span><b>{notices.length}</b></div><div className="staff-browser-setting"><span>Phone / browser alerts</span><b>{permission === "granted" ? "Enabled" : permission === "denied" ? "Blocked in browser settings" : permission === "unsupported" ? "Not supported" : "Not enabled"}</b>{(permission === "default") && <button className="admin-outline" onClick={() => void enableBrowserNotifications()}>Enable phone push</button>}</div></section>
     {error && <p className="staff-notification-error">{error}</p>}
+    {pushStatus && <p className="staff-notification-error">{pushStatus}</p>}
     <section className="staff-notification-list">
       {loading ? <p className="staff-notification-empty">Loading notifications…</p> : notices.length === 0 ? <div className="staff-notification-empty"><span>✦</span><b>You’re all caught up.</b><p>New orders will appear here as soon as customers place them.</p></div> : notices.map(n => <article className={n.read_at ? "staff-notice is-read" : "staff-notice is-unread"} key={n.id}>
         <span className="staff-notice-mark">{n.read_at ? "✓" : "●"}</span><div className="staff-notice-copy"><div className="staff-notice-heading"><b>{n.title_en}</b><span>#{n.order_number}</span></div><p>{n.body_en}</p><small dir="rtl">{n.title_ar} · {n.body_ar}</small><time>{new Date(n.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time></div>
