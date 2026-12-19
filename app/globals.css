@@ -334,3 +334,55 @@ footer{background:var(--forest);color:var(--cream)}
   }
   .site .hero-content{max-width:82%}
 }
+
+
+/* Subtle animated grill smoke behind the menu heading */
+.site .menu-intro{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 115%,rgba(166,111,69,.30),transparent 48%),
+    linear-gradient(120deg,#17452F,#103622);
+}
+.site .menu-intro::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:-48% -12% -10%;
+  pointer-events:none;
+  opacity:.32;
+  filter:blur(18px);
+  background:
+    radial-gradient(ellipse 9% 30% at 18% 75%,rgba(244,240,230,.42),transparent 72%),
+    radial-gradient(ellipse 12% 35% at 37% 82%,rgba(244,240,230,.34),transparent 72%),
+    radial-gradient(ellipse 10% 32% at 58% 78%,rgba(244,240,230,.38),transparent 72%),
+    radial-gradient(ellipse 13% 36% at 80% 85%,rgba(244,240,230,.30),transparent 72%);
+  animation:asil-grill-smoke 8s ease-in-out infinite alternate;
+}
+.site .menu-intro::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  left:15%;
+  right:15%;
+  bottom:-28px;
+  height:65px;
+  pointer-events:none;
+  background:radial-gradient(ellipse,rgba(212,175,55,.22),transparent 70%);
+  filter:blur(12px);
+  animation:asil-grill-glow 3.8s ease-in-out infinite alternate;
+}
+.site .menu-intro>*{position:relative;z-index:1}
+@keyframes asil-grill-smoke{
+  0%{transform:translate3d(-2%,12px,0) scale(.96);opacity:.18}
+  50%{transform:translate3d(1%,-3px,0) scale(1.04);opacity:.34}
+  100%{transform:translate3d(3%,-18px,0) scale(1.08);opacity:.24}
+}
+@keyframes asil-grill-glow{
+  from{opacity:.45;transform:scaleX(.88)}
+  to{opacity:.9;transform:scaleX(1.08)}
+}
+@media(prefers-reduced-motion:reduce){
+  .site .menu-intro::before,.site .menu-intro::after{animation:none}
+}
