@@ -21,6 +21,8 @@ export default function QRCodesPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [count, setCount] = useState(4);
+  const [savingTables, setSavingTables] = useState(false);
+  const [tableMessage, setTableMessage] = useState("");
   const [origin, setOrigin] = useState("https://asil-al-tawook.vercel.app");
   const [brand, setBrand] = useState<Brand>(defaultBrand);
 
@@ -32,13 +34,14 @@ export default function QRCodesPage() {
       if (!session) { router.replace("/admin/login"); return; }
       const { data, error } = await supabase.rpc("is_restaurant_admin");
       if (error || data !== true) { await supabase.auth.signOut(); router.replace("/admin/login"); return; }
-      const { data: branding } = await supabase
+      const [{ data: branding }, { data: tableSettings }] = await Promise.all([supabase
         .from("restaurant_branding")
         .select("restaurant_name_en,restaurant_name_ar,logo_url")
         .eq("id", true)
-        .maybeSingle();
+        .maybeSingle(), supabase.from("restaurant_table_settings").select("table_count").eq("id", true).maybeSingle()]);
       if (active) {
         setOrigin(window.location.origin);
+        setCount(Math.max(1, Math.min(100, Number(tableSettings?.table_count || 4))));
         if (branding) setBrand({
           restaurant_name_en: branding.restaurant_name_en || defaultBrand.restaurant_name_en,
           restaurant_name_ar: branding.restaurant_name_ar || defaultBrand.restaurant_name_ar,
@@ -50,6 +53,14 @@ export default function QRCodesPage() {
     void check();
     return () => { active = false; };
   }, [router]);
+
+  async function saveTableCount() {
+    if (!supabase || savingTables) return;
+    setSavingTables(true); setTableMessage("");
+    const { error } = await supabase.from("restaurant_table_settings").upsert({ id: true, table_count: count, updated_at: new Date().toISOString() }, { onConflict: "id" });
+    setSavingTables(false);
+    setTableMessage(error ? `Could not save: ${error.message}` : `Saved. ${count} table${count === 1 ? "" : "s"} will appear on the waiter dashboard.`);
+  }
 
   const waiterUrl = `${origin}/waiter`;
   const waiterQrImage = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&margin=12&data=${encodeURIComponent(waiterUrl)}`;
@@ -119,7 +130,8 @@ export default function QRCodesPage() {
       <label>Number of tables
         <input type="number" min="1" max="100" value={count} onChange={e => setCount(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}/>
       </label>
-      <span>{count} table cards + 1 pickup card</span>
+      <div className="qr-table-save"><span>{count} table cards + 1 pickup card</span><button className="admin-primary" onClick={() => void saveTableCount()} disabled={savingTables}>{savingTables ? "Saving…" : "Save table count"}</button></div>
+      {tableMessage && <p className="admin-success">{tableMessage}</p>}
     </section>
 
     <section className="qr-grid qr-print-grid">
@@ -172,7 +184,7 @@ export default function QRCodesPage() {
       .qr-admin-page .qr-settings{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 4%;padding:16px 18px;background:#fbf9f3;border:1px solid #e4dfd3}
       .qr-admin-page .qr-settings label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#17452F}
       .qr-admin-page .qr-settings input{width:120px;padding:10px;border:1px solid #d8cebd;background:white}
-      .qr-admin-page .qr-settings>span{font-size:11px;color:#777f70}
+      .qr-admin-page .qr-settings>span{font-size:11px;color:#777f70}\n      .qr-admin-page .qr-table-save{display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n      .qr-admin-page .qr-table-save button{padding:10px 14px;font-size:11px}
       .qr-admin-page .qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px;padding:8px 4% 28px}
       .qr-admin-page .qr-brand-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:520px;padding:17px 18px 14px;background:#F4F0E6;border:2px solid #17452F;box-shadow:0 12px 28px rgba(23,69,47,.10);text-align:center;color:#17452F}
       .qr-admin-page .qr-brand-card:before{content:"";position:absolute;inset:6px;border:1px solid #D4AF37;pointer-events:none}
