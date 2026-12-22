@@ -25,14 +25,15 @@ export default function MenuExperience() {
   const [orderType, setOrderType] = useState<"pickup" | "dine_in">("pickup");
   const [tableNumber, setTableNumber] = useState("");
   const [phone, setPhone] = useState("");
+  const [whatsappOffers, setWhatsappOffers] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [notes, setNotes] = useState("");
   const [sending, setSending] = useState(false);
   const [confirmation, setConfirmation] = useState<{number:number; total:number} | null>(null);
   const rtl = locale === "ar";
   const t = {
-    en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR" },
-    ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س" }
+    en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR", whatsappOffers:"Send me special offers and discounts on WhatsApp (optional)" },
+    ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س", whatsappOffers:"أرسلوا لي العروض والخصومات عبر واتساب (اختياري)" }
   }[locale];
   const total = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
   const visibleItems = category === "all" ? items : items.filter(i => i.category_id === category);
@@ -76,6 +77,8 @@ export default function MenuExperience() {
     });
     setSending(false);
     if (submitError || !data?.[0]) { setError("submit"); return; }
+    // Save only an explicit marketing choice; ordering never opts a customer in.
+    await supabase.rpc("set_customer_whatsapp_marketing_preference", { p_customer_phone: phone, p_opt_in: whatsappOffers });
     setConfirmation({number:Number(data[0].order_number),total:Number(data[0].total_sar)});
     setCart([]); setCartOpen(false);
   }
@@ -99,11 +102,11 @@ export default function MenuExperience() {
       {cart.length===0 ? <p className="menu-message">{t.empty}</p> : <>
         {cart.map(line=><div className="cart-line" key={line.item.id}><div><b>{rtl?line.item.name_ar:line.item.name_en}</b><small>{(Number(line.item.price_sar)*line.quantity).toFixed(2)} {t.currency}</small></div><div className="quantity"><button onClick={()=>change(line.item.id,-1)}><Minus size={14}/></button><span>{line.quantity}</span><button onClick={()=>change(line.item.id,1)}><Plus size={14}/></button></div></div>)}
         <div className="cart-total"><span>{t.total}</span><b>{total.toFixed(2)} {t.currency}</b></div>
-        <div className="checkout-fields"><label>{t.phone}<input value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="05XXXXXXXX"/></label><label>{t.name}<input value={customerName} onChange={e=>setCustomerName(e.target.value)}/></label>{orderType==="dine_in" && <label>{t.table}<input value={tableNumber} onChange={e=>setTableNumber(e.target.value)}/></label>}<label>{t.notes}<textarea value={notes} onChange={e=>setNotes(e.target.value)}/></label></div>
+        <div className="checkout-fields"><label>{t.phone}<input value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="05XXXXXXXX"/></label><label className="marketing-optin"><input type="checkbox" checked={whatsappOffers} onChange={e=>setWhatsappOffers(e.target.checked)}/><span>{t.whatsappOffers}</span></label><label>{t.name}<input value={customerName} onChange={e=>setCustomerName(e.target.value)}/></label>{orderType==="dine_in" && <label>{t.table}<input value={tableNumber} onChange={e=>setTableNumber(e.target.value)}/></label>}<label>{t.notes}<textarea value={notes} onChange={e=>setNotes(e.target.value)}/></label></div>
         {error==="validation" && <p className="form-error">{t.required}</p>}{error==="submit" && <p className="form-error">{t.unavailable}</p>}
         <button className="place-order" disabled={sending} onClick={submitOrder}>{sending?"…":t.place}</button>
       </>}
     </aside></div>}
-    {confirmation && <div className="success-backdrop"><section className="success-card"><div className="success-mark">✓</div><h2>{t.success}</h2><p>{t.order} #{confirmation.number}</p><strong>{confirmation.total.toFixed(2)} {t.currency}</strong><p>{t.thanks}</p><a className="track-order-link" href={`/track-order?order=${confirmation.number}`}>{t.track}</a><button onClick={()=>{setConfirmation(null);setPhone("");setNotes("");}}>{t.close}</button></section></div>}
+    {confirmation && <div className="success-backdrop"><section className="success-card"><div className="success-mark">✓</div><h2>{t.success}</h2><p>{t.order} #{confirmation.number}</p><strong>{confirmation.total.toFixed(2)} {t.currency}</strong><p>{t.thanks}</p><a className="track-order-link" href={`/track-order?order=${confirmation.number}`}>{t.track}</a><button onClick={()=>{setConfirmation(null);setPhone("");setNotes("");setWhatsappOffers(false);}}>{t.close}</button></section></div>}
   </section>;
 }
