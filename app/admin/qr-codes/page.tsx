@@ -51,6 +51,17 @@ export default function QRCodesPage() {
     return () => { active = false; };
   }, [router]);
 
+  const waiterUrl = `${origin}/waiter`;
+  const waiterQrImage = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&margin=12&data=${encodeURIComponent(waiterUrl)}`;
+
+  async function shareWaiterAccess() {
+    try {
+      if (navigator.share) await navigator.share({ title: "ASIL AL TAWOOK Waiter Dashboard", text: "Waiter dashboard access:", url: waiterUrl });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(waiterUrl); window.alert("Waiter dashboard link copied."); }
+      else window.prompt("Copy waiter dashboard link", waiterUrl);
+    } catch { /* Sharing cancelled or unavailable. */ }
+  }
+
   const codes = useMemo(() => [
     ...Array.from({ length: count }, (_, i) => {
       const table = String(i + 1);
@@ -124,9 +135,26 @@ export default function QRCodesPage() {
         </div>
         <div className="qr-card-bottom"><span>FRESHLY PREPARED FOR YOU</span><span>شكراً لزيارتكم</span></div>
       </article>)}
+      <article className="qr-card qr-brand-card waiter-access-qr">
+        <div className="qr-card-topline"><span>STAFF ACCESS</span><span>دخول الموظفين</span></div>
+        <div className="qr-card-brand">
+          {brand.logo_url ? <img className="qr-card-logo" src={brand.logo_url} alt={brand.restaurant_name_en + " logo"}/> : <span className="qr-card-logo-fallback">A<span>.</span></span>}
+          <div><h2>{brand.restaurant_name_en}</h2><p>{brand.restaurant_name_ar}</p></div>
+        </div>
+        <div className="qr-card-rule"/>
+        <div className="qr-table-label"><span>WAITER DASHBOARD</span><b dir="rtl">لوحة النادل</b></div>
+        <div className="qr-image-frame"><img src={waiterQrImage} alt="Waiter dashboard QR code"/></div>
+        <div className="qr-instruction"><strong>SCAN TO OPEN WAITER DASHBOARD</strong><b dir="rtl">امسح للدخول إلى لوحة النادل</b></div>
+        <div className="qr-waiter-actions">
+          <a className="admin-primary" href={waiterQrImage} download="asil-al-tawook-waiter-qr.png">Download QR</a>
+          <button className="admin-outline" onClick={() => void shareWaiterAccess()}>Share access</button>
+        </div>
+        <a href={waiterUrl}>{waiterUrl}</a>
+        <small className="qr-access-warning">Anyone with this QR can open waiter controls. Share only with restaurant staff.</small>
+      </article>
     </section>
 
-    <p className="qr-footnote">Place each table card on its matching table. The QR code is reusable and contains the menu link and table number only; customers enter their own details when ordering.</p>
+    <p className="qr-footnote">Place each table card on its matching table. The QR code is reusable and contains the menu link and table number only; customers enter their own details when ordering. The waiter QR opens the staff dashboard directly without login or a token; share it only with waiters.</p>
 
     <style jsx global>{`
       .qr-admin-page{--qr-green:#17452F;--qr-cream:#F4F0E6;--qr-gold:#D4AF37}
@@ -155,6 +183,10 @@ export default function QRCodesPage() {
       .qr-admin-page .qr-instruction b{font:700 15px 'Cairo',sans-serif;color:#A66F45}
       .qr-admin-page .qr-card-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(23,69,47,.2)}
       .qr-admin-page .qr-footnote{margin:0 4% 28px;color:#777f70;font-size:11px;line-height:1.7}
+      .qr-admin-page .qr-waiter-actions{display:flex;gap:8px;width:100%;justify-content:center;margin:0 0 8px}
+      .qr-admin-page .qr-waiter-actions a{text-decoration:none;margin:0;padding:10px 12px;font-size:9px}
+      .qr-admin-page .qr-waiter-actions button{font-size:9px}
+      .qr-admin-page .qr-access-warning{display:block;margin-top:8px;color:#9b5d32;font-size:9px;line-height:1.5}
       @media(max-width:600px){.qr-admin-page .qr-grid{grid-template-columns:1fr;max-width:390px;margin:auto}.qr-admin-page .qr-brand-card{min-height:510px}}
       @media print{
         @page{size:A5 portrait;margin:7mm}
