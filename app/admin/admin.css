@@ -321,3 +321,19 @@
 @media(max-width:700px){.waiter-hero{padding:22px 3%;align-items:flex-start}.waiter-hero h1{font-size:31px}.waiter-table-section,.waiter-active-section{padding-left:3%;padding-right:3%}.waiter-workspace{padding-left:3%;padding-right:3%;grid-template-columns:1fr}.waiter-cart-panel{position:static;grid-row:1}.waiter-menu-grid{grid-template-columns:1fr}.waiter-active-grid{grid-template-columns:1fr}.waiter-fields{grid-template-columns:1fr}.waiter-fields label:first-child{max-width:none}.waiter-topbar{padding:0 3%;height:auto;min-height:70px;flex-wrap:wrap}.waiter-topbar>div{flex:1;min-width:130px}.waiter-topbar .admin-link-button{font-size:9px;padding:8px}}
 
 .waiter-bill-requested{font-size:9px;color:#267047;font-weight:700;align-self:center;padding:8px 4px}
+
+
+/* Waiter dashboard: large, easy-to-tap table tiles */
+.waiter-table-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.waiter-table-tile{min-height:168px;padding:18px 12px;border-radius:16px;gap:10px}
+.waiter-table-tile b{font-size:46px;line-height:1.1}
+.waiter-table-tile span{font-size:14px}
+.waiter-table-tile small{font-size:12px}
+@media(max-width:1000px){.waiter-table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  .waiter-table-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .waiter-table-tile{min-height:190px;padding:20px 10px;border-radius:16px;gap:12px}
+  .waiter-table-tile b{font-size:54px}
+  .waiter-table-tile span{font-size:14px}
+  .waiter-table-tile small{font-size:12px}
+}
