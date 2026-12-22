@@ -42,6 +42,7 @@ export default function MenuExperience() {
       (offer.discount_scope === "whole_menu" || (offer.discount_scope === "menu_item" && offer.menu_item_id === item.id)))
     .reduce((best, offer) => Math.max(best, Number(offer.discount_percent)), 0) : 0;
   const priceFor = (item: MenuItem) => Number(item.price_sar) * (1 - discountPercentFor(item) / 100);
+  const offersForDisplay = offers.filter(offer => offer.discount_scope === "announcement" || whatsappOffers);
   const total = useMemo(() => cart.reduce((sum,line) => sum + priceFor(line.item) * line.quantity, 0), [cart, offers, whatsappOffers]);
   const originalTotal = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
   const visibleItems = category === "all" ? items : items.filter(i => i.category_id === category);
@@ -99,13 +100,13 @@ export default function MenuExperience() {
       <button className="cart-trigger" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/>{t.cart}<i>{cart.reduce((s,l)=>s+l.quantity,0)}</i></button>
     </header>
     <section className="menu-intro"><span>FRESH FROM THE GRILL</span><h1>{t.menu}</h1><p>{t.subtitle}</p></section>
-    {offers.length>0 && <section className="menu-offers" aria-label={rtl?"العروض الحالية":"Current offers"}><div className="menu-offers-heading"><span>{rtl?"عروض خاصة":"SPECIAL OFFERS"}</span><h2>{rtl?"عروضنا الحالية":"Today’s offers"}</h2></div><div className="menu-offers-grid">{offers.map(offer=><article className="menu-offer-card" key={offer.id}>
+    {offersForDisplay.length>0 && <section className="menu-offers" aria-label={rtl?"العروض الحالية":"Current offers"}><div className="menu-offers-heading"><span>{rtl?"عروض خاصة":"SPECIAL OFFERS"}</span><h2>{rtl?"عروضنا الحالية":"Today’s offers"}</h2></div><div className="menu-offers-grid">{offersForDisplay.map(offer=><article className="menu-offer-card" key={offer.id}>
       {offer.image_url && <img src={offer.image_url} alt={rtl?offer.title_ar:offer.title_en}/>}
       <div className="menu-offer-copy"><b className="menu-offer-discount">{offer.discount_label || (Number(offer.discount_percent)>0 ? `${offer.discount_percent}% OFF` : "")}</b><h3>{rtl?offer.title_ar:offer.title_en}</h3><p>{rtl?offer.description_ar:offer.description_en}</p><button onClick={()=>{const target=offer.menu_item_id?document.getElementById("menu-item-"+offer.menu_item_id):document.querySelector(".category-tabs");target?.scrollIntoView({behavior:"smooth",block:"center"});}}>{offer.menu_item_id?(rtl?"عرض الصنف":"View item"):(rtl?"استكشف القائمة":"Explore menu")} <span>↗</span></button></div>
     </article>)}</div></section> }
     {loading ? <p className="menu-message">{t.loading}</p> : error==="missing-env" || error==="load" ? <p className="menu-message">{t.unavailable}</p> :
       <><nav className="category-tabs"><button className={category==="all"?"active":""} onClick={()=>setCategory("all")}>{t.all}</button>{categories.map(c=><button key={c.id} className={category===c.id?"active":""} onClick={()=>setCategory(c.id)}>{rtl?c.name_ar:c.name_en}</button>)}</nav>
-      {items.length===0 ? <p className="menu-message">{t.noItems}</p> : <section className="menu-grid">{visibleItems.map(item=><article className="menu-card" id={"menu-item-"+item.id} key={item.id}>{discountPercentFor(item)>0 && <div className="menu-item-offer">{discountPercentFor(item)}% OFF · {rtl?"خصم":"DISCOUNT"}</div>}{offers.filter(offer=>offer.discount_scope==="menu_item" && offer.menu_item_id===item.id).map(offer=><div className="menu-item-offer" key={offer.id}>{rtl?offer.title_ar:offer.title_en}</div>)}
+      {items.length===0 ? <p className="menu-message">{t.noItems}</p> : <section className="menu-grid">{visibleItems.map(item=><article className="menu-card" id={"menu-item-"+item.id} key={item.id}>{discountPercentFor(item)>0 && <div className="menu-item-offer">{discountPercentFor(item)}% OFF · {rtl?"خصم":"DISCOUNT"}</div>}{offersForDisplay.filter(offer=>offer.discount_scope==="menu_item" && offer.menu_item_id===item.id).map(offer=><div className="menu-item-offer" key={offer.id}>{rtl?offer.title_ar:offer.title_en}</div>)}
         {item.image_url ? <img src={item.image_url} alt={rtl?item.name_ar:item.name_en}/> : <div className="menu-image-placeholder">A.</div>}
         <div className="menu-card-body"><h2>{rtl?item.name_ar:item.name_en}</h2><p>{rtl?item.description_ar:item.description_en}</p><div className="menu-card-bottom"><strong>{discountPercentFor(item)>0 ? <><s>{Number(item.price_sar).toFixed(2)}</s> <b>{priceFor(item).toFixed(2)}</b></> : Number(item.price_sar).toFixed(2)} {t.currency}</strong><button onClick={()=>add(item)}><Plus size={15}/>{t.add}</button></div></div>
       </article>)}</section>}</>}
