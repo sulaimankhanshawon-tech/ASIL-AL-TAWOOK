@@ -77,7 +77,9 @@ export default function AdminOffersPage() {
       discount_label: offer.discount_label || "", image_url: offer.image_url || "",
       starts_at: new Date(new Date(offer.starts_at).getTime() - new Date(offer.starts_at).getTimezoneOffset() * 60000).toISOString().slice(0,16),
       ends_at: offer.ends_at ? new Date(new Date(offer.ends_at).getTime() - new Date(offer.ends_at).getTimezoneOffset() * 60000).toISOString().slice(0,16) : "",
-      is_published: offer.is_published, menu_item_id: offer.menu_item_id || ""
+      is_published: offer.is_published, menu_item_id: offer.menu_item_id || "",
+      discount_scope: offer.discount_scope === "menu_item" ? "menu_item" : "whole_menu",
+      discount_percent: String(offer.discount_percent || "")
     });
     setError(""); setMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -88,7 +90,10 @@ export default function AdminOffersPage() {
     event.preventDefault();
     if (!supabase) return;
     if (!draft.title_en.trim() || !draft.title_ar.trim()) { setError("Enter the offer title in both languages."); return; }
-    if (draft.discount_scope === "menu_item" && !draft.menu_item_id) { setError("Choose the menu item for this discount."); return; }\n    const percent = Number(draft.discount_percent);\n    if (!Number.isFinite(percent) || percent <= 0 || percent > 100) { setError("Enter a discount percentage greater than 0 and no more than 100."); return; }\n    if (draft.ends_at && new Date(draft.ends_at) <= new Date(draft.starts_at)) { setError("Expiry must be later than the start date."); return; }
+    if (draft.discount_scope === "menu_item" && !draft.menu_item_id) { setError("Choose the menu item for this discount."); return; }
+    const percent = Number(draft.discount_percent);
+    if (!Number.isFinite(percent) || percent <= 0 || percent > 100) { setError("Enter a discount percentage greater than 0 and no more than 100."); return; }
+    if (draft.ends_at && new Date(draft.ends_at) <= new Date(draft.starts_at)) { setError("Expiry must be later than the start date."); return; }
     setBusy(true); setError(""); setMessage("");
     const payload = {
       title_en: draft.title_en.trim(), title_ar: draft.title_ar.trim(),
@@ -96,7 +101,10 @@ export default function AdminOffersPage() {
       discount_label: draft.discount_label.trim(), image_url: draft.image_url.trim() || null,
       starts_at: new Date(draft.starts_at).toISOString(),
       ends_at: draft.ends_at ? new Date(draft.ends_at).toISOString() : null,
-      is_published: draft.is_published, menu_item_id: draft.menu_item_id || null, updated_at: new Date().toISOString()
+      is_published: draft.is_published,
+      discount_scope: draft.discount_scope, discount_percent: percent,
+      menu_item_id: draft.discount_scope === "menu_item" ? draft.menu_item_id : null,
+      updated_at: new Date().toISOString()
     };
     const result = editing
       ? await supabase.from("restaurant_marketing_offers").update(payload).eq("id", editing)
