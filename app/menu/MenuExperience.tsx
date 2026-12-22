@@ -43,6 +43,18 @@ export default function MenuExperience() {
     .reduce((best, offer) => Math.max(best, Number(offer.discount_percent)), 0) : 0;
   const priceFor = (item: MenuItem) => Number(item.price_sar) * (1 - discountPercentFor(item) / 100);
   const offersForDisplay = offers.filter(offer => offer.discount_scope === "announcement" || whatsappOffers);
+  const eligibleDiscountPercentages = [...new Set(cart
+    .map(line => offers
+      .filter(offer => Number(offer.discount_percent) > 0 &&
+        (offer.discount_scope === "whole_menu" ||
+          (offer.discount_scope === "menu_item" && offer.menu_item_id === line.item.id)))
+      .reduce((best, offer) => Math.max(best, Number(offer.discount_percent)), 0))
+    .filter(percent => percent > 0))].sort((a, b) => b - a);
+  const whatsappCheckoutPrompt = eligibleDiscountPercentages.length > 0
+    ? (rtl
+      ? `للحصول على خصم ${eligibleDiscountPercentages.map(percent => `${percent}%`).join("، ")}، ضع علامة على مربع واتساب`
+      : `Tick the WhatsApp box to get ${eligibleDiscountPercentages.map(percent => `${percent}%`).join(", ")} discount`)
+    : t.whatsappOffers;
   const total = useMemo(() => cart.reduce((sum,line) => sum + priceFor(line.item) * line.quantity, 0), [cart, offers, whatsappOffers]);
   const originalTotal = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
   const visibleItems = category === "all" ? items : items.filter(i => i.category_id === category);
@@ -116,7 +128,7 @@ export default function MenuExperience() {
       {cart.length===0 ? <p className="menu-message">{t.empty}</p> : <>
         {cart.map(line=><div className="cart-line" key={line.item.id}><div><b>{rtl?line.item.name_ar:line.item.name_en}</b><small>{discountPercentFor(line.item)>0 ? <><s>{(Number(line.item.price_sar)*line.quantity).toFixed(2)}</s> <b>{(priceFor(line.item)*line.quantity).toFixed(2)}</b></> : (Number(line.item.price_sar)*line.quantity).toFixed(2)} {t.currency}</small></div><div className="quantity"><button onClick={()=>change(line.item.id,-1)}><Minus size={14}/></button><span>{line.quantity}</span><button onClick={()=>change(line.item.id,1)}><Plus size={14}/></button></div></div>)}
         <div className="cart-total"><span>{t.total}</span><b>{total.toFixed(2)} {t.currency}</b></div>{originalTotal>total && <p className="cart-discount-savings">{rtl?"وفرت":"You save"} {(originalTotal-total).toFixed(2)} {t.currency}</p>}
-        <div className="checkout-fields"><label>{t.phone}<input value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="05XXXXXXXX"/></label><label className="marketing-optin"><input type="checkbox" checked={whatsappOffers} onChange={e=>setWhatsappOffers(e.target.checked)}/><span>{t.whatsappOffers}</span></label><label>{t.name}<input value={customerName} onChange={e=>setCustomerName(e.target.value)}/></label>{orderType==="dine_in" && <label>{t.table}<input value={tableNumber} onChange={e=>setTableNumber(e.target.value)}/></label>}<label>{t.notes}<textarea value={notes} onChange={e=>setNotes(e.target.value)}/></label></div>
+        <div className="checkout-fields"><label>{t.phone}<input value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="05XXXXXXXX"/></label><label className="marketing-optin"><input type="checkbox" checked={whatsappOffers} onChange={e=>setWhatsappOffers(e.target.checked)}/><span>{whatsappCheckoutPrompt}</span></label><label>{t.name}<input value={customerName} onChange={e=>setCustomerName(e.target.value)}/></label>{orderType==="dine_in" && <label>{t.table}<input value={tableNumber} onChange={e=>setTableNumber(e.target.value)}/></label>}<label>{t.notes}<textarea value={notes} onChange={e=>setNotes(e.target.value)}/></label></div>
         {error==="validation" && <p className="form-error">{t.required}</p>}{error==="submit" && <p className="form-error">{t.unavailable}</p>}
         <button className="place-order" disabled={sending} onClick={submitOrder}>{sending?"…":t.place}</button>
       </>}
