@@ -337,3 +337,5 @@
   .waiter-table-tile span{font-size:14px}
   .waiter-table-tile small{font-size:12px}
 }
+
+.customer-phone-wa-link{color:#17452F;text-decoration:underline;text-decoration-color:#8aa48b;text-underline-offset:3px;font-weight:700;cursor:pointer}.customer-phone-wa-link:hover{color:#267047}
