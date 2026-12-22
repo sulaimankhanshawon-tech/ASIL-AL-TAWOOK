@@ -56,8 +56,19 @@ export default function QRCodesPage() {
 
   async function shareWaiterAccess() {
     try {
-      if (navigator.share) await navigator.share({ title: "ASIL AL TAWOOK Waiter Dashboard", text: "Waiter dashboard access:", url: waiterUrl });
-      else if (navigator.clipboard) { await navigator.clipboard.writeText(waiterUrl); window.alert("Waiter dashboard link copied."); }
+      if (navigator.share) {
+        try {
+          const response = await fetch(waiterQrImage);
+          if (!response.ok) throw new Error("QR image unavailable");
+          const blob = await response.blob();
+          const file = new File([blob], "asil-al-tawook-waiter-qr.png", { type: "image/png" });
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], title: "ASIL AL TAWOOK Waiter Dashboard", text: waiterUrl });
+            return;
+          }
+        } catch { /* Fall back to sharing the dashboard URL. */ }
+        await navigator.share({ title: "ASIL AL TAWOOK Waiter Dashboard", text: "Waiter dashboard access:", url: waiterUrl });
+      } else if (navigator.clipboard) { await navigator.clipboard.writeText(waiterUrl); window.alert("Waiter dashboard link copied."); }
       else window.prompt("Copy waiter dashboard link", waiterUrl);
     } catch { /* Sharing cancelled or unavailable. */ }
   }
