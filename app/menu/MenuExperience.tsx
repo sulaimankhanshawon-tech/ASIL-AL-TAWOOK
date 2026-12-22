@@ -37,7 +37,13 @@ export default function MenuExperience() {
     en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR", whatsappOffers:"Send me special offers and discounts on WhatsApp (optional)" },
     ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س", whatsappOffers:"أرسلوا لي العروض والخصومات عبر واتساب (اختياري)" }
   }[locale];
-  const total = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
+  const discountPercentFor = (item: MenuItem) => offers
+    .filter(offer => Number(offer.discount_percent) > 0 &&
+      (offer.discount_scope === "whole_menu" || (offer.discount_scope === "menu_item" && offer.menu_item_id === item.id)))
+    .reduce((best, offer) => Math.max(best, Number(offer.discount_percent)), 0);
+  const priceFor = (item: MenuItem) => Number(item.price_sar) * (1 - discountPercentFor(item) / 100);
+  const total = useMemo(() => cart.reduce((sum,line) => sum + priceFor(line.item) * line.quantity, 0), [cart, offers]);
+  const originalTotal = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
   const visibleItems = category === "all" ? items : items.filter(i => i.category_id === category);
 
   useEffect(() => {
