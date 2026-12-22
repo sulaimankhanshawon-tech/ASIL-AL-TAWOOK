@@ -71,7 +71,7 @@ export default function AdminCustomersPage() {
   const optedIn = customers.filter(c => c.whatsapp_marketing_opt_in).length;
   const totalOrders = customers.reduce((sum, c) => sum + Number(c.total_orders || 0), 0);
 
-  return <main className="admin-dashboard customer-admin-page" className={rtl ? "admin-dashboard customer-admin-page admin-rtl" : "admin-dashboard customer-admin-page"} dir={rtl ? "rtl" : "ltr"}>
+  return <main className={rtl ? "admin-dashboard customer-admin-page admin-rtl" : "admin-dashboard customer-admin-page"} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar">
       <a className="admin-logo" href="/">A<span>.</span></a>
       <div><b>ASIL AL TAWOOK</b><small>Customer database · قاعدة بيانات العملاء</small></div>
