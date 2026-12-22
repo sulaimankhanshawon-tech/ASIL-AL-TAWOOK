@@ -146,7 +146,7 @@ export default function QRCodesPage() {
         <div className="qr-image-frame"><img src={waiterQrImage} alt="Waiter dashboard QR code"/></div>
         <div className="qr-instruction"><strong>SCAN TO OPEN WAITER DASHBOARD</strong><b dir="rtl">امسح للدخول إلى لوحة النادل</b></div>
         <div className="qr-waiter-actions">
-          <a className="admin-primary" href={waiterQrImage} download="asil-al-tawook-waiter-qr.png">Download QR</a>
+          <a className="admin-primary" href={waiterQrImage} download="asil-al-tawook-waiter-qr.png" target="_blank" rel="noreferrer">Open / save QR</a>
           <button className="admin-outline" onClick={() => void shareWaiterAccess()}>Share access</button>
         </div>
         <a href={waiterUrl}>{waiterUrl}</a>
@@ -207,7 +207,7 @@ export default function QRCodesPage() {
         .qr-admin-page .qr-instruction strong{font-size:8pt!important}
         .qr-admin-page .qr-instruction b{font-size:10pt!important}
         .qr-admin-page .qr-card-topline,.qr-admin-page .qr-card-bottom{font-size:5pt!important}
-        .admin-topbar,.admin-welcome,.qr-settings,.qr-footnote,.qr-actions{display:none!important}
+        .admin-topbar,.admin-welcome,.qr-settings,.qr-footnote,.qr-actions,.qr-admin-page .waiter-access-qr{display:none!important}
       }
     `}</style>
   </main>;
