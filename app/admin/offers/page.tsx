@@ -2,12 +2,13 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Megaphone, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { CalendarDays, Megaphone, Pencil, Plus, RefreshCw, Trash2, Utensils } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import "../admin.css";
 
+type MenuChoice = { id: string; name_en: string; name_ar: string };
 type Offer = {
-  id: string; title_en: string; title_ar: string; description_en: string;
+  id: string; menu_item_id: string | null; title_en: string; title_ar: string; description_en: string;
   description_ar: string; discount_label: string; image_url: string | null;
   starts_at: string; ends_at: string | null; is_published: boolean;
   created_at: string; updated_at: string;
@@ -15,19 +16,20 @@ type Offer = {
 type Draft = {
   title_en: string; title_ar: string; description_en: string; description_ar: string;
   discount_label: string; image_url: string; starts_at: string; ends_at: string;
-  is_published: boolean;
+  is_published: boolean; menu_item_id: string;
 };
 const blank = (): Draft => ({
   title_en: "", title_ar: "", description_en: "", description_ar: "",
   discount_label: "", image_url: "",
   starts_at: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16),
-  ends_at: "", is_published: false
+  ends_at: "", is_published: false, menu_item_id: ""
 });
 const localDate = (value: string | null) => value ? new Date(value).toLocaleString() : "No expiry";
 
 export default function AdminOffersPage() {
   const router = useRouter();
   const [offers, setOffers] = useState<Offer[]>([]);
+  const [menuItems, setMenuItems] = useState<MenuChoice[]>([]);
   const [draft, setDraft] = useState<Draft>(blank());
   const [editing, setEditing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,10 +40,13 @@ export default function AdminOffersPage() {
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
     setLoading(true);
-    const { data, error: queryError } = await supabase.from("restaurant_marketing_offers")
-      .select("*").order("created_at", { ascending: false });
+    const [{ data, error: queryError }, { data: menuData, error: menuError }] = await Promise.all([
+      supabase.from("restaurant_marketing_offers").select("*").order("created_at", { ascending: false }),
+      supabase.from("menu_items").select("id,name_en,name_ar").order("name_en")
+    ]);
     if (queryError) setError(queryError.message);
-    else { setOffers((data || []) as Offer[]); setError(""); }
+    else if (menuError) setError(menuError.message);
+    else { setOffers((data || []) as Offer[]); setMenuItems((menuData || []) as MenuChoice[]); setError(""); }
     setLoading(false);
   }, []);
 
@@ -70,7 +75,7 @@ export default function AdminOffersPage() {
       discount_label: offer.discount_label || "", image_url: offer.image_url || "",
       starts_at: new Date(new Date(offer.starts_at).getTime() - new Date(offer.starts_at).getTimezoneOffset() * 60000).toISOString().slice(0,16),
       ends_at: offer.ends_at ? new Date(new Date(offer.ends_at).getTime() - new Date(offer.ends_at).getTimezoneOffset() * 60000).toISOString().slice(0,16) : "",
-      is_published: offer.is_published
+      is_published: offer.is_published, menu_item_id: offer.menu_item_id || ""
     });
     setError(""); setMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -89,7 +94,7 @@ export default function AdminOffersPage() {
       discount_label: draft.discount_label.trim(), image_url: draft.image_url.trim() || null,
       starts_at: new Date(draft.starts_at).toISOString(),
       ends_at: draft.ends_at ? new Date(draft.ends_at).toISOString() : null,
-      is_published: draft.is_published, updated_at: new Date().toISOString()
+      is_published: draft.is_published, menu_item_id: draft.menu_item_id || null, updated_at: new Date().toISOString()
     };
     const result = editing
       ? await supabase.from("restaurant_marketing_offers").update(payload).eq("id", editing)
@@ -136,13 +141,14 @@ export default function AdminOffersPage() {
         <label>عنوان العرض (العربية)<input dir="rtl" value={draft.title_ar} onChange={e=>setDraft({...draft,title_ar:e.target.value})} required maxLength={100} placeholder="عرض نهاية الأسبوع"/></label>
         <label>Description (English)<textarea rows={3} value={draft.description_en} onChange={e=>setDraft({...draft,description_en:e.target.value})} maxLength={500}/></label>
         <label>الوصف (العربية)<textarea dir="rtl" rows={3} value={draft.description_ar} onChange={e=>setDraft({...draft,description_ar:e.target.value})} maxLength={500}/></label>
+        <label>Link to menu item (optional)<select value={draft.menu_item_id} onChange={e=>setDraft({...draft,menu_item_id:e.target.value})}><option value="">General offer — show above the menu</option>{menuItems.map(item=><option key={item.id} value={item.id}>{item.name_en} / {item.name_ar}</option>)}</select></label>
         <label>Discount / offer label<input value={draft.discount_label} onChange={e=>setDraft({...draft,discount_label:e.target.value})} maxLength={40} placeholder="20% OFF / خصم ٢٠٪"/></label>
         <label>Offer image URL (optional)<input type="url" value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})} placeholder="https://…"/></label>
         <label>Starts at<input type="datetime-local" value={draft.starts_at} onChange={e=>setDraft({...draft,starts_at:e.target.value})} required/></label>
         <label>Expires at (optional)<input type="datetime-local" value={draft.ends_at} onChange={e=>setDraft({...draft,ends_at:e.target.value})}/></label>
       </div>
       <label className="offer-publish-toggle"><input type="checkbox" checked={draft.is_published} onChange={e=>setDraft({...draft,is_published:e.target.checked})}/> Publish this offer when saved</label>
-      <p className="offer-editor-note"><CalendarDays size={14}/> Only published offers within their start and expiry dates are shown publicly. Creating an offer does not send WhatsApp messages.</p>
+      <p className="offer-editor-note"><CalendarDays size={14}/> Only published offers within their start and expiry dates are shown publicly. A linked offer appears with its menu item; a general offer appears above the menu. Creating an offer does not send WhatsApp messages.</p>
       {(error || message) && <p className={error ? "admin-error" : "admin-success"}>{error || message}</p>}
       <div className="offer-editor-actions"><button className="admin-primary" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : <><Plus size={15}/> Create offer</>}</button>{editing && <button type="button" className="admin-outline" onClick={reset} disabled={busy}>Cancel edit</button>}</div>
     </form>
@@ -154,7 +160,7 @@ export default function AdminOffersPage() {
           <div className="offer-card-content"><div className="offer-card-top"><span className={offer.is_published ? "offer-status published" : "offer-status draft"}>{offer.is_published ? "Published" : "Unpublished"}</span>{offer.discount_label && <b className="offer-discount">{offer.discount_label}</b>}</div>
             <h3>{offer.title_en}</h3><h4 dir="rtl">{offer.title_ar}</h4>
             <p>{offer.description_en || "No English description."}</p><p dir="rtl">{offer.description_ar || "لا يوجد وصف."}</p>
-            <small>Starts: {localDate(offer.starts_at)} · Ends: {localDate(offer.ends_at)}</small>
+            <small><Utensils size={12} style={{display:"inline",verticalAlign:"-2px"}}/> {menuItems.find(item=>item.id===offer.menu_item_id)?.name_en || "General menu offer"} · Starts: {localDate(offer.starts_at)} · Ends: {localDate(offer.ends_at)}</small>
           </div>
           <div className="offer-card-actions"><button className="admin-outline" onClick={()=>edit(offer)} disabled={busy}><Pencil size={14}/> Edit</button><button className="admin-outline" onClick={()=>void togglePublish(offer)} disabled={busy}>{offer.is_published ? "Unpublish" : "Publish"}</button><button className="offer-delete" onClick={()=>void remove(offer)} disabled={busy} aria-label="Delete offer"><Trash2 size={15}/></button></div>
         </article>)}</div>}
