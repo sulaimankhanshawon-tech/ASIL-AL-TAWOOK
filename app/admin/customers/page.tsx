@@ -24,7 +24,10 @@ export default function AdminCustomersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "opted-in" | "not-opted-in">("all");\n  const [rtl, setRtl] = useState(false);\n  useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);\n  const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
+  const [filter, setFilter] = useState<"all" | "opted-in" | "not-opted-in">("all");
+  const [rtl, setRtl] = useState(false);
+  useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);
+  const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
