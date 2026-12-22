@@ -71,7 +71,7 @@ export default function WaiterDashboardPage() {
     return () => { window.clearInterval(timer); if (channel) void supabase?.removeChannel(channel); };
   }, [load]);
 
-  const tables = useMemo(() => Array.from({ length: 20 }, (_, i) => String(i + 1)).map(number => {
+  const tables = useMemo(() => Array.from({ length: 100 }, (_, i) => String(i + 1)).map(number => {
     const tableOrders = orders.filter(order => order.table_number === number);
     return { number, occupied: tableOrders.length > 0, ready: tableOrders.some(order => order.status === "ready"), count: tableOrders.length };
   }), [orders]);
