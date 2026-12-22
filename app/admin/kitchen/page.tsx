@@ -77,14 +77,14 @@ export default function KitchenDisplayPage() {
 
   return <main className={`kitchen-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Kitchen display · شاشة المطبخ</small></div><a className="admin-outline admin-link-button" href="/admin">{tx.dashboard}</a><button className="admin-outline admin-language-toggle" onClick={() => { const next = !rtl; setRtl(next); window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); }}>{rtl ? "English" : "العربية"}</button></header>
-    <section className="kitchen-toolbar"><div><p className="admin-kicker">{tx.live}</p><h1>{tx.title}</h1><p>{tx.intro}</p></div><div className="kitchen-actions"><button className="admin-outline" onClick={() => void loadOrders()}>{tx.refresh}</button><span className="admin-muted">Live · 12 sec backup refresh</span></div></section>
+    <section className="kitchen-toolbar"><div><p className="admin-kicker">{tx.live}</p><h1>{tx.title}</h1><p>{tx.intro}</p></div><div className="kitchen-actions"><button className="admin-outline" onClick={() => void loadOrders()}>{tx.refresh}</button><span className="admin-muted">{tx.backup}</span></div></section>
     {error && <p className="kitchen-error">{error}</p>}
-    {loading ? <p className="kitchen-loading">Loading kitchen orders…</p> : <section className="kitchen-board">
+    {loading ? <p className="kitchen-loading">{tx.loading}</p> : <section className="kitchen-board">
       {lanes.map(lane => {
         const laneOrders = orders.filter(order => order.status === lane.key);
         return <section className="kitchen-lane" key={lane.key}>
           <header className="kitchen-lane-head"><h2>{lane.title}</h2><span>{laneOrders.length}</span></header>
-          {laneOrders.length === 0 ? <p className="kitchen-empty">No orders here</p> : laneOrders.map(order => <article className="kitchen-order" key={order.id}>
+          {laneOrders.length === 0 ? <p className="kitchen-empty">{tx.empty}</p> : laneOrders.map(order => <article className="kitchen-order" key={order.id}>
             <div className="kitchen-order-top"><div><div className="kitchen-order-number">#{order.order_number}</div><div className="kitchen-order-type">{order.order_type === "dine_in" ? `${tx.dine} · Table ${order.table_number || "—"}` : tx.pickup}</div></div><time className="kitchen-order-time">{new Date(order.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
             <p className="kitchen-customer">{order.customer_name || tx.customer} · {order.customer_phone}</p>
             <div className="kitchen-items">{order.items.map(item => <div className="kitchen-item" key={item.id}><span className="kitchen-qty">×{item.quantity}</span><span className="kitchen-item-names"><b>{item.item_name_en}</b><small dir="rtl">{item.item_name_ar}</small></span></div>)}</div>
