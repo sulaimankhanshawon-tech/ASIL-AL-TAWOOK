@@ -8,7 +8,7 @@ import "../admin.css";
 
 type MenuChoice = { id: string; name_en: string; name_ar: string };
 type Offer = {
-  id: string; menu_item_id: string | null; title_en: string; title_ar: string; description_en: string;
+  id: string; menu_item_id: string | null; discount_scope: "announcement" | "menu_item" | "whole_menu"; discount_percent: number; title_en: string; title_ar: string; description_en: string;
   description_ar: string; discount_label: string; image_url: string | null;
   starts_at: string; ends_at: string | null; is_published: boolean;
   created_at: string; updated_at: string;
@@ -86,7 +86,7 @@ export default function AdminOffersPage() {
     event.preventDefault();
     if (!supabase) return;
     if (!draft.title_en.trim() || !draft.title_ar.trim()) { setError("Enter the offer title in both languages."); return; }
-    if (draft.ends_at && new Date(draft.ends_at) <= new Date(draft.starts_at)) { setError("Expiry must be later than the start date."); return; }
+    if (draft.discount_scope === "menu_item" && !draft.menu_item_id) { setError("Choose the menu item for this discount."); return; }\n    const percent = Number(draft.discount_percent);\n    if (!Number.isFinite(percent) || percent <= 0 || percent > 100) { setError("Enter a discount percentage greater than 0 and no more than 100."); return; }\n    if (draft.ends_at && new Date(draft.ends_at) <= new Date(draft.starts_at)) { setError("Expiry must be later than the start date."); return; }
     setBusy(true); setError(""); setMessage("");
     const payload = {
       title_en: draft.title_en.trim(), title_ar: draft.title_ar.trim(),
@@ -148,7 +148,7 @@ export default function AdminOffersPage() {
         <label>Expires at (optional)<input type="datetime-local" value={draft.ends_at} onChange={e=>setDraft({...draft,ends_at:e.target.value})}/></label>
       </div>
       <label className="offer-publish-toggle"><input type="checkbox" checked={draft.is_published} onChange={e=>setDraft({...draft,is_published:e.target.checked})}/> Publish this offer when saved</label>
-      <p className="offer-editor-note"><CalendarDays size={14}/> Only published offers within their start and expiry dates are shown publicly. A linked offer appears with its menu item; a general offer appears above the menu. Creating an offer does not send WhatsApp messages.</p>
+      <p className="offer-editor-note"><CalendarDays size={14}/> The percentage is applied automatically to customer menu prices, cart totals and database-calculated orders. Whole-menu discounts apply to every available item; item discounts apply only to the selected item. Discounts do not stack. Creating an offer does not send WhatsApp messages.</p>
       {(error || message) && <p className={error ? "admin-error" : "admin-success"}>{error || message}</p>}
       <div className="offer-editor-actions"><button className="admin-primary" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : <><Plus size={15}/> Create offer</>}</button>{editing && <button type="button" className="admin-outline" onClick={reset} disabled={busy}>Cancel edit</button>}</div>
     </form>
@@ -157,10 +157,10 @@ export default function AdminOffersPage() {
       {loading ? <div className="offer-empty">Loading offers…</div> : offers.length === 0 ? <div className="offer-empty"><Megaphone size={25}/><b>No offers created yet</b><span>Create your first bilingual promotion above.</span></div> :
         <div className="offer-list">{offers.map(offer=><article className="offer-card" key={offer.id}>
           {offer.image_url && <img src={offer.image_url} alt="" />}
-          <div className="offer-card-content"><div className="offer-card-top"><span className={offer.is_published ? "offer-status published" : "offer-status draft"}>{offer.is_published ? "Published" : "Unpublished"}</span>{offer.discount_label && <b className="offer-discount">{offer.discount_label}</b>}</div>
+          <div className="offer-card-content"><div className="offer-card-top"><span className={offer.is_published ? "offer-status published" : "offer-status draft"}>{offer.is_published ? "Published" : "Unpublished"}</span><b className="offer-discount">{offer.discount_label || `${Number(offer.discount_percent || 0)}% OFF`}</b></div>
             <h3>{offer.title_en}</h3><h4 dir="rtl">{offer.title_ar}</h4>
             <p>{offer.description_en || "No English description."}</p><p dir="rtl">{offer.description_ar || "لا يوجد وصف."}</p>
-            <small><Utensils size={12} style={{display:"inline",verticalAlign:"-2px"}}/> {menuItems.find(item=>item.id===offer.menu_item_id)?.name_en || "General menu offer"} · Starts: {localDate(offer.starts_at)} · Ends: {localDate(offer.ends_at)}</small>
+            <small><Utensils size={12} style={{display:"inline",verticalAlign:"-2px"}}/> {offer.discount_scope === "whole_menu" ? "Whole menu" : offer.discount_scope === "menu_item" ? (menuItems.find(item=>item.id===offer.menu_item_id)?.name_en || "Selected item") : "Announcement only"} · {Number(offer.discount_percent || 0)}% off · Starts: {localDate(offer.starts_at)} · Ends: {localDate(offer.ends_at)}</small>
           </div>
           <div className="offer-card-actions"><button className="admin-outline" onClick={()=>edit(offer)} disabled={busy}><Pencil size={14}/> Edit</button><button className="admin-outline" onClick={()=>void togglePublish(offer)} disabled={busy}>{offer.is_published ? "Unpublish" : "Publish"}</button><button className="offer-delete" onClick={()=>void remove(offer)} disabled={busy} aria-label="Delete offer"><Trash2 size={15}/></button></div>
         </article>)}</div>}
