@@ -178,6 +178,27 @@ begin
 end;
 $$;
 
+alter table public.restaurant_orders
+  add column if not exists bill_requested_at timestamptz;
+
+create or replace function public.waiter_request_bill(p_order_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  update public.restaurant_orders
+  set bill_requested_at = coalesce(bill_requested_at, now())
+  where id = p_order_id
+    and order_type = 'dine_in'
+    and payment_status = 'unpaid'
+    and status not in ('completed', 'cancelled');
+  if not found then raise exception 'This order cannot request a bill'; end if;
+  return true;
+end;
+$;
+
 create or replace function public.waiter_mark_order_served(p_order_id uuid)
 returns boolean
 language plpgsql
@@ -202,7 +223,9 @@ revoke all on function public.waiter_get_active_orders() from public;
 revoke all on function public.waiter_create_order(text,jsonb,text,text) from public;
 revoke all on function public.waiter_add_items(uuid,jsonb) from public;
 revoke all on function public.waiter_mark_order_served(uuid) from public;
+revoke all on function public.waiter_request_bill(uuid) from public;
 grant execute on function public.waiter_get_active_orders() to anon, authenticated;
 grant execute on function public.waiter_create_order(text,jsonb,text,text) to anon, authenticated;
 grant execute on function public.waiter_add_items(uuid,jsonb) to anon, authenticated;
 grant execute on function public.waiter_mark_order_served(uuid) to anon, authenticated;
+grant execute on function public.waiter_request_bill(uuid) to anon, authenticated;
