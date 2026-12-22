@@ -17,12 +17,14 @@ type Draft = {
   title_en: string; title_ar: string; description_en: string; description_ar: string;
   discount_label: string; image_url: string; starts_at: string; ends_at: string;
   is_published: boolean; menu_item_id: string;
+  discount_scope: "menu_item" | "whole_menu"; discount_percent: string;
 };
 const blank = (): Draft => ({
   title_en: "", title_ar: "", description_en: "", description_ar: "",
   discount_label: "", image_url: "",
   starts_at: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16),
-  ends_at: "", is_published: false, menu_item_id: ""
+  ends_at: "", is_published: false, menu_item_id: "",
+  discount_scope: "whole_menu", discount_percent: "20"
 });
 const localDate = (value: string | null) => value ? new Date(value).toLocaleString() : "No expiry";
 
@@ -141,8 +143,10 @@ export default function AdminOffersPage() {
         <label>عنوان العرض (العربية)<input dir="rtl" value={draft.title_ar} onChange={e=>setDraft({...draft,title_ar:e.target.value})} required maxLength={100} placeholder="عرض نهاية الأسبوع"/></label>
         <label>Description (English)<textarea rows={3} value={draft.description_en} onChange={e=>setDraft({...draft,description_en:e.target.value})} maxLength={500}/></label>
         <label>الوصف (العربية)<textarea dir="rtl" rows={3} value={draft.description_ar} onChange={e=>setDraft({...draft,description_ar:e.target.value})} maxLength={500}/></label>
-        <label>Link to menu item (optional)<select value={draft.menu_item_id} onChange={e=>setDraft({...draft,menu_item_id:e.target.value})}><option value="">General offer — show above the menu</option>{menuItems.map(item=><option key={item.id} value={item.id}>{item.name_en} / {item.name_ar}</option>)}</select></label>
-        <label>Discount / offer label<input value={draft.discount_label} onChange={e=>setDraft({...draft,discount_label:e.target.value})} maxLength={40} placeholder="20% OFF / خصم ٢٠٪"/></label>
+        <label>Apply discount to<select value={draft.discount_scope} onChange={e=>setDraft({...draft,discount_scope:e.target.value as "menu_item" | "whole_menu"})}><option value="whole_menu">Whole menu</option><option value="menu_item">One menu item</option></select></label>
+        {draft.discount_scope === "menu_item" && <label>Select menu item<select value={draft.menu_item_id} onChange={e=>setDraft({...draft,menu_item_id:e.target.value})} required><option value="">Choose an item…</option>{menuItems.map(item=><option key={item.id} value={item.id}>{item.name_en} / {item.name_ar}</option>)}</select></label>}
+        <label>Discount percentage (%)<input type="number" min="0.01" max="100" step="0.01" required value={draft.discount_percent} onChange={e=>setDraft({...draft,discount_percent:e.target.value})} placeholder="20"/></label>
+        <label>Offer label (optional)<input value={draft.discount_label} onChange={e=>setDraft({...draft,discount_label:e.target.value})} maxLength={40} placeholder="20% OFF / خصم ٢٠٪"/></label>
         <label>Offer image URL (optional)<input type="url" value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})} placeholder="https://…"/></label>
         <label>Starts at<input type="datetime-local" value={draft.starts_at} onChange={e=>setDraft({...draft,starts_at:e.target.value})} required/></label>
         <label>Expires at (optional)<input type="datetime-local" value={draft.ends_at} onChange={e=>setDraft({...draft,ends_at:e.target.value})}/></label>
