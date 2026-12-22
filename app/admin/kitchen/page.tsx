@@ -22,6 +22,10 @@ const lanes = [
 
 export default function KitchenDisplayPage() {
   const router = useRouter();
+  const [rtl, setRtl] = useState(false);
+  useEffect(() => { setRtl(window.localStorage.getItem("asil-admin-language") === "ar"); }, []);
+  const tx = rtl ? { dashboard:"لوحة التحكم", live:"الطلبات المباشرة", title:"شاشة المطبخ", intro:"تظهر الطلبات الجديدة تلقائيًا. اترك هذه الشاشة مفتوحة في المطبخ.", refresh:"تحديث", backup:"تحديث احتياطي كل 12 ثانية", loading:"جارٍ تحميل طلبات المطبخ…", newOrders:"طلبات جديدة", accepted:"مقبول", preparing:"قيد التحضير", ready:"جاهز للاستلام", empty:"لا توجد طلبات هنا", accept:"قبول الطلب", start:"بدء التحضير", markReady:"تحديد كجاهز", complete:"إكمال الطلب", updating:"جارٍ التحديث…", dine:"داخل المطعم", pickup:"استلام", customer:"العميل", note:"ملاحظة" } : { dashboard:"Admin dashboard", live:"LIVE ORDER CONTROL", title:"Kitchen display", intro:"Incoming orders update automatically. Keep this screen open in the kitchen.", refresh:"Refresh", backup:"{tx.backup}", loading:"{tx.loading}", newOrders:"New orders", accepted:"Accepted", preparing:"Preparing", ready:"Ready for collection", empty:"{tx.empty}", accept:"Accept order", start:"Start preparing", markReady:"Mark ready", complete:"Complete order", updating:"Updating…", dine:"Dine in", pickup:"Pickup", customer:"Customer", note:"Note" };
+  const lanes = [{ key:"received", title:tx.newOrders, next:"accepted", action:tx.accept }, { key:"accepted", title:tx.accepted, next:"preparing", action:tx.start }, { key:"preparing", title:tx.preparing, next:"ready", action:tx.markReady }, { key:"ready", title:tx.ready, next:"completed", action:tx.complete }];
   const [orders, setOrders] = useState<KitchenOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
@@ -71,9 +75,9 @@ export default function KitchenDisplayPage() {
     await loadOrders();
   }
 
-  return <main className="kitchen-page">
-    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Kitchen display · شاشة المطبخ</small></div><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
-    <section className="kitchen-toolbar"><div><p className="admin-kicker">LIVE ORDER CONTROL</p><h1>Kitchen display</h1><p>Incoming orders update automatically. Keep this screen open in the kitchen.</p></div><div className="kitchen-actions"><button className="admin-outline" onClick={() => void loadOrders()}>Refresh</button><span className="admin-muted">Live · 12 sec backup refresh</span></div></section>
+  return <main className={`kitchen-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
+    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Kitchen display · شاشة المطبخ</small></div><a className="admin-outline admin-link-button" href="/admin">{tx.dashboard}</a><button className="admin-outline admin-language-toggle" onClick={() => { const next = !rtl; setRtl(next); window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); }}>{rtl ? "English" : "العربية"}</button></header>
+    <section className="kitchen-toolbar"><div><p className="admin-kicker">{tx.live}</p><h1>{tx.title}</h1><p>{tx.intro}</p></div><div className="kitchen-actions"><button className="admin-outline" onClick={() => void loadOrders()}>{tx.refresh}</button><span className="admin-muted">Live · 12 sec backup refresh</span></div></section>
     {error && <p className="kitchen-error">{error}</p>}
     {loading ? <p className="kitchen-loading">Loading kitchen orders…</p> : <section className="kitchen-board">
       {lanes.map(lane => {
@@ -81,11 +85,11 @@ export default function KitchenDisplayPage() {
         return <section className="kitchen-lane" key={lane.key}>
           <header className="kitchen-lane-head"><h2>{lane.title}</h2><span>{laneOrders.length}</span></header>
           {laneOrders.length === 0 ? <p className="kitchen-empty">No orders here</p> : laneOrders.map(order => <article className="kitchen-order" key={order.id}>
-            <div className="kitchen-order-top"><div><div className="kitchen-order-number">#{order.order_number}</div><div className="kitchen-order-type">{order.order_type === "dine_in" ? `Dine in · Table ${order.table_number || "—"}` : "Pickup"}</div></div><time className="kitchen-order-time">{new Date(order.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
-            <p className="kitchen-customer">{order.customer_name || "Customer"} · {order.customer_phone}</p>
+            <div className="kitchen-order-top"><div><div className="kitchen-order-number">#{order.order_number}</div><div className="kitchen-order-type">{order.order_type === "dine_in" ? `${tx.dine} · Table ${order.table_number || "—"}` : tx.pickup}</div></div><time className="kitchen-order-time">{new Date(order.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
+            <p className="kitchen-customer">{order.customer_name || tx.customer} · {order.customer_phone}</p>
             <div className="kitchen-items">{order.items.map(item => <div className="kitchen-item" key={item.id}><span className="kitchen-qty">×{item.quantity}</span><span className="kitchen-item-names"><b>{item.item_name_en}</b><small dir="rtl">{item.item_name_ar}</small></span></div>)}</div>
-            {order.notes && <p className="kitchen-note">Note: {order.notes}</p>}
-            <footer className="kitchen-order-footer"><span className="kitchen-total">{Number(order.total_sar).toFixed(2)} SAR</span><button className="admin-primary" disabled={busyId === order.id} onClick={() => void updateStatus(order, lane.next)}>{busyId === order.id ? "Updating…" : lane.action}</button></footer>
+            {order.notes && <p className="kitchen-note">{tx.note}: {order.notes}</p>}
+            <footer className="kitchen-order-footer"><span className="kitchen-total">{Number(order.total_sar).toFixed(2)} SAR</span><button className="admin-primary" disabled={busyId === order.id} onClick={() => void updateStatus(order, lane.next)}>{busyId === order.id ? tx.updating : lane.action}</button></footer>
           </article>)}
         </section>;
       })}
