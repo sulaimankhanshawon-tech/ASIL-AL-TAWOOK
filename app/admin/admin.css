@@ -242,3 +242,28 @@
 .offer-empty b{font:500 20px 'Playfair Display',serif;color:#17452F}
 .offer-empty svg{color:#A66F45}
 @media(max-width:700px){.offers-welcome{align-items:flex-start;flex-direction:column}.offers-welcome h1{font-size:34px}.offer-editor{margin:0 3% 18px;padding:16px}.offer-form-grid{grid-template-columns:1fr;gap:11px}.offer-list-section{margin:0 3%}.offer-card{grid-template-columns:1fr;padding:13px}.offer-card>img{width:100%;height:150px;grid-row:auto}.offer-card-actions{justify-content:flex-start}.offer-list-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Admin dashboard language switch and Arabic RTL */
+.admin-language-toggle{border:1px solid #d6d0c2;background:#f4f0e6;color:#17452F;padding:8px 12px;font:700 11px 'Cairo',sans-serif;cursor:pointer;min-width:76px}
+.admin-language-toggle:hover{border-color:#D4AF37;background:#fff}
+.admin-dashboard.admin-rtl{font-family:'Cairo','DM Sans',sans-serif}
+.admin-dashboard.admin-rtl .admin-main{direction:rtl}
+.admin-dashboard.admin-rtl .admin-sidebar{direction:rtl;box-shadow:-8px 0 30px rgba(17,48,32,.08)}
+.admin-dashboard.admin-rtl .admin-sidebar-nav a{text-align:right}
+.admin-dashboard.admin-rtl .admin-sidebar-status{flex-direction:row}
+.admin-dashboard.admin-rtl .admin-sidebar-signout{justify-content:flex-start}
+.admin-dashboard.admin-rtl .admin-mainbar-eyebrow{letter-spacing:0}
+.admin-dashboard.admin-rtl .admin-overview-hero,.admin-dashboard.admin-rtl .admin-overview-section-title,.admin-dashboard.admin-rtl .admin-quick-card,.admin-dashboard.admin-rtl .admin-section-heading,.admin-dashboard.admin-rtl .admin-product-row,.admin-dashboard.admin-rtl .admin-category-row{direction:rtl}
+.admin-dashboard.admin-rtl .admin-overview-hero h1,.admin-dashboard.admin-rtl .admin-overview-hero p,.admin-dashboard.admin-rtl .admin-overview-section-title,.admin-dashboard.admin-rtl .admin-stats article,.admin-dashboard.admin-rtl .admin-quick-card{text-align:right}
+.admin-dashboard.admin-rtl .admin-overview .admin-stats article:before{left:auto;right:0}
+.admin-dashboard.admin-rtl .admin-overview-decoration{right:auto;left:12%}
+.admin-dashboard.admin-rtl .admin-overview-add{font-family:'Cairo',sans-serif}
+.admin-dashboard.admin-rtl .admin-form label{text-align:right}
+.admin-dashboard.admin-rtl .admin-form input,.admin-dashboard.admin-rtl .admin-form textarea,.admin-dashboard.admin-rtl .admin-form select,.admin-dashboard.admin-rtl .admin-search{font-family:'Cairo',sans-serif}
+.admin-dashboard.admin-rtl .admin-two-col{direction:rtl}
+.admin-dashboard.admin-rtl .admin-product-info{text-align:right}
+.admin-dashboard.admin-rtl .admin-product-actions{align-items:stretch}
+.admin-dashboard.admin-rtl .admin-main .admin-workspace{direction:rtl}
+.admin-dashboard.admin-rtl .admin-alert{border-left:0;border-right:3px solid #A66F45}
+@media(max-width:760px){.admin-dashboard.admin-rtl .admin-sidebar-bottom{right:auto;left:12px}.admin-dashboard.admin-rtl .admin-mainbar{direction:rtl}.admin-dashboard.admin-rtl .admin-mainbar-right{direction:rtl}}
