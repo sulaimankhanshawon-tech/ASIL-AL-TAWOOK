@@ -82,21 +82,21 @@ export default function AdminCustomersPage() {
     </header>
 
     <section className="admin-welcome customer-welcome">
-      <div><p className="admin-kicker">CUSTOMER RELATIONSHIPS</p><h1>{rtl ? "قاعدة بيانات العملاء" : "Customer database"}</h1><p>Customer details are collected for order management. WhatsApp marketing is limited to customers who explicitly opted in.</p></div>
+      <div><p className="admin-kicker">{rtl ? "علاقات العملاء" : "CUSTOMER RELATIONSHIPS"}</p><h1>{rtl ? "قاعدة بيانات العملاء" : "Customer database"}</h1><p>{rtl ? "تُجمع بيانات العملاء لإدارة الطلبات. تقتصر رسائل واتساب التسويقية على العملاء الذين وافقوا صراحةً." : "Customer details are collected for order management. WhatsApp marketing is limited to customers who explicitly opted in."}</p></div>
       <button className="admin-outline customer-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> {rtl ? "تحديث" : "Refresh"}</button>
     </section>
 
     <section className="admin-stats customer-stats">
-      <article><span>Total customers</span><b>{customers.length}</b><small>Unique phone numbers</small></article>
-      <article><span>WhatsApp opted in</span><b>{optedIn}</b><small>May receive promotional messages</small></article>
-      <article><span>Not opted in</span><b>{customers.length - optedIn}</b><small>Do not send marketing messages</small></article>
-      <article><span>Total orders</span><b>{totalOrders}</b><small>Orders linked to these customers</small></article>
+      <article><span>{rtl ? "إجمالي العملاء" : "Total customers"}</span><b>{customers.length}</b><small>{rtl ? "أرقام هواتف غير مكررة" : "Unique phone numbers"}</small></article>
+      <article><span>{rtl ? "الموافقون على واتساب" : "WhatsApp opted in"}</span><b>{optedIn}</b><small>{rtl ? "يمكنهم استقبال الرسائل الترويجية" : "May receive promotional messages"}</small></article>
+      <article><span>{rtl ? "غير الموافقين" : "Not opted in"}</span><b>{customers.length - optedIn}</b><small>{rtl ? "لا ترسل لهم رسائل تسويقية" : "Do not send marketing messages"}</small></article>
+      <article><span>{rtl ? "إجمالي الطلبات" : "Total orders"}</span><b>{totalOrders}</b><small>{rtl ? "الطلبات المرتبطة بهؤلاء العملاء" : "Orders linked to these customers"}</small></article>
     </section>
 
     <section className="customer-database-panel">
       <div className="customer-database-heading">
-        <div><p className="admin-kicker">CUSTOMER DIRECTORY</p><h2>{rtl ? "كل العملاء" : "All customers"} <span>{filtered.length}</span></h2></div>
-        <div className="customer-search-wrap"><Search size={16}/><input aria-label="Search customers" placeholder="Search name or phone number…" value={search} onChange={e => setSearch(e.target.value)}/></div>
+        <div><p className="admin-kicker">{rtl ? "دليل العملاء" : "CUSTOMER DIRECTORY"}</p><h2>{rtl ? "كل العملاء" : "All customers"} <span>{filtered.length}</span></h2></div>
+        <div className="customer-search-wrap"><Search size={16}/><input aria-label={rtl ? "البحث عن العملاء" : "Search customers"} placeholder={rtl ? "ابحث بالاسم أو رقم الهاتف…" : "Search name or phone number…"} value={search} onChange={e => setSearch(e.target.value)}/></div>
       </div>
       <div className="customer-filter-tabs">
         <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{rtl ? "كل العملاء" : "All customers"}</button>
@@ -104,22 +104,22 @@ export default function AdminCustomersPage() {
         <button className={filter === "not-opted-in" ? "active" : ""} onClick={() => setFilter("not-opted-in")}>{rtl ? "غير موافقين" : "Not opted in"}</button>
       </div>
 
-      {error && <p className="customer-db-error">{error.includes("customer_marketing_contacts") || error.includes("permission") ? "Customer database access is not enabled yet. Run the customer database access SQL file in Supabase SQL Editor, then refresh this page." : error}</p>}
-      {loading ? <div className="customer-db-empty">Loading customer records…</div> :
-        filtered.length === 0 ? <div className="customer-db-empty"><Users size={25}/><b>No customers found</b><span>Customers appear here after placing an order with a phone number.</span></div> :
+      {error && <p className="customer-db-error">{error.includes("customer_marketing_contacts") || error.includes("permission") ? (rtl ? "لم يتم تفعيل الوصول إلى قاعدة بيانات العملاء. شغّل ملف SQL الخاص بصلاحيات قاعدة البيانات في محرر SQL في Supabase، ثم حدّث الصفحة." : "Customer database access is not enabled yet. Run the customer database access SQL file in Supabase SQL Editor, then refresh this page.") : error}</p>}
+      {loading ? <div className="customer-db-empty">{rtl ? "جارٍ تحميل بيانات العملاء…" : "Loading customer records…"}</div> :
+        filtered.length === 0 ? <div className="customer-db-empty"><Users size={25}/><b>{rtl ? "لم يتم العثور على عملاء" : "No customers found"}</b><span>{rtl ? "سيظهر العملاء هنا بعد تقديم طلب باستخدام رقم الهاتف." : "Customers appear here after placing an order with a phone number."}</span></div> :
         <div className="customer-table-wrap"><table className="customer-table">
-          <thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Last order</th><th>WhatsApp marketing</th><th>Contact</th></tr></thead>
+          <thead><tr><th>{rtl ? "العميل" : "Customer"}</th><th>{rtl ? "الهاتف" : "Phone"}</th><th>{rtl ? "الطلبات" : "Orders"}</th><th>{rtl ? "آخر طلب" : "Last order"}</th><th>{rtl ? "التسويق عبر واتساب" : "WhatsApp marketing"}</th><th>{rtl ? "التواصل" : "Contact"}</th></tr></thead>
           <tbody>{filtered.map(customer => <tr key={customer.phone_digits}>
-            <td><b>{customer.customer_name || "Customer"}</b><small>Added {new Date(customer.created_at).toLocaleDateString()}</small></td>
+            <td><b>{customer.customer_name || (rtl ? "عميل" : "Customer")}</b><small>{rtl ? "تاريخ الإضافة" : "Added"} {new Date(customer.created_at).toLocaleDateString()}</small></td>
             <td dir="ltr">{customer.phone_display}</td>
             <td><span className="customer-order-count">{customer.total_orders}</span></td>
             <td>{customer.last_order_at ? new Date(customer.last_order_at).toLocaleDateString() : "—"}</td>
-            <td><span className={customer.whatsapp_marketing_opt_in ? "customer-consent yes" : "customer-consent no"}>{customer.whatsapp_marketing_opt_in ? "Opted in" : "Not opted in"}</span>{customer.whatsapp_marketing_opt_in && customer.whatsapp_consent_at && <small className="customer-consent-date">Since {new Date(customer.whatsapp_consent_at).toLocaleDateString()}</small>}</td>
-            <td>{customer.whatsapp_marketing_opt_in ? <a className="customer-wa-link" href={`https://wa.me/${customer.phone_digits}`} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp</a> : <span className="customer-no-contact">No marketing</span>}</td>
+            <td><span className={customer.whatsapp_marketing_opt_in ? "customer-consent yes" : "customer-consent no"}>{customer.whatsapp_marketing_opt_in ? (rtl ? "موافق" : "Opted in") : (rtl ? "غير موافق" : "Not opted in")}</span>{customer.whatsapp_marketing_opt_in && customer.whatsapp_consent_at && <small className="customer-consent-date">Since {new Date(customer.whatsapp_consent_at).toLocaleDateString()}</small>}</td>
+            <td>{customer.whatsapp_marketing_opt_in ? <a className="customer-wa-link" href={`https://wa.me/${customer.phone_digits}`} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp</a> : <span className="customer-no-contact">{rtl ? "لا توجد موافقة تسويقية" : "No marketing"}</span>}</td>
           </tr>)}</tbody>
         </table></div>
       }
-      <p className="customer-db-footnote"><ShoppingBag size={13}/> Only customers who have placed an order are listed. Transactional order updates are separate from marketing consent. This page does not send bulk WhatsApp campaigns.</p>
+      <p className="customer-db-footnote"><ShoppingBag size={13}/> {rtl ? "تظهر هنا فقط بيانات العملاء الذين قدموا طلبًا. إشعارات الطلبات منفصلة عن الموافقة التسويقية. لا ترسل هذه الصفحة حملات واتساب جماعية." : "Only customers who have placed an order are listed. Transactional order updates are separate from marketing consent. This page does not send bulk WhatsApp campaigns."}</p>
     </section>
   </main>;
 }
