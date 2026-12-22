@@ -8,7 +8,7 @@ type MenuItem = { id: string; name_en: string; name_ar: string; price_sar: numbe
 type CartLine = { item: MenuItem; quantity: number };
 type ActiveOrder = {
   id: string; order_number: number; table_number: string; customer_name: string | null;
-  notes: string; status: string; payment_status: string; total_sar: number;
+  notes: string; status: string; payment_status: string; bill_requested_at: string | null; total_sar: number;
   created_at: string; items: { id: string; item_name_en: string; item_name_ar: string; quantity: number; line_total_sar: number }[];
 };
 
@@ -33,7 +33,7 @@ export default function WaiterDashboardPage() {
     newOrder:"طلب جديد", table:"رقم الطاولة", customer:"اسم العميل (اختياري)", notes:"ملاحظات للمطبخ (اختياري)", menu:"قائمة الطعام", add:"إضافة",
     cart:"الطلب الحالي", emptyCart:"أضف أصنافًا من القائمة", total:"الإجمالي", send:"إرسال الطلب إلى المطبخ", addToOrder:"إضافة الأصناف إلى الطلب",
     activeOrders:"الطلبات النشطة", refresh:"تحديث", loading:"جارٍ تحميل الطلبات…", noOrders:"لا توجد طلبات نشطة.", order:"الطلب", ready:"جاهز", preparing:"قيد التحضير",
-    received:"مستلم", accepted:"مقبول", served:"تم التقديم", markServed:"تأكيد تقديم الطلب", addMore:"إضافة أصناف", paid:"مدفوع", unpaid:"بانتظار الدفع",
+    received:"مستلم", accepted:"مقبول", served:"تم التقديم", requestBill:"طلب الفاتورة", billRequested:"تم طلب الفاتورة", markServed:"تأكيد تقديم الطلب", addMore:"إضافة أصناف", paid:"مدفوع", unpaid:"بانتظار الدفع",
     allTables:"كل الطاولات", cancel:"إلغاء", sent:"تم إرسال الطلب بنجاح.", updated:"تم تحديث الطلب.", noMenu:"لا توجد أصناف متاحة حاليًا.", status:"الحالة", quantity:"الكمية",
     open:"فتح طلب", name:"النادل", dashboard:"لوحة الإدارة", phone:"لا يلزم تسجيل الدخول", kitchen:"المطبخ"
   } : {
@@ -41,7 +41,7 @@ export default function WaiterDashboardPage() {
     newOrder:"New order", table:"Table number", customer:"Customer name (optional)", notes:"Kitchen notes (optional)", menu:"Menu", add:"Add",
     cart:"Current order", emptyCart:"Add items from the menu", total:"Total", send:"Send order to kitchen", addToOrder:"Add items to order",
     activeOrders:"Active orders", refresh:"Refresh", loading:"Loading orders…", noOrders:"No active table orders.", order:"Order", ready:"Ready", preparing:"Preparing",
-    received:"Received", accepted:"Accepted", served:"Served", markServed:"Confirm order served", addMore:"Add items", paid:"Paid", unpaid:"Awaiting payment",
+    received:"Received", accepted:"Accepted", served:"Served", requestBill:"Request bill", billRequested:"Bill requested", markServed:"Confirm order served", addMore:"Add items", paid:"Paid", unpaid:"Awaiting payment",
     allTables:"All tables", cancel:"Cancel", sent:"Order sent successfully.", updated:"Order updated.", noMenu:"No available menu items right now.", status:"Status",
     quantity:"Quantity", open:"Open order", name:"Waiter", dashboard:"Admin dashboard", phone:"No login required", kitchen:"Kitchen"
   };
@@ -115,6 +115,15 @@ export default function WaiterDashboardPage() {
     if (actionError) { setError(actionError.message); return; }
     setMessage(tx.served); await load();
   }
+  async function requestBill(order: ActiveOrder) {
+    if (!supabase || busyOrder || order.bill_requested_at) return;
+    setBusyOrder(order.id); setError(""); setMessage("");
+    const { error: billError } = await supabase.rpc("waiter_request_bill", { p_order_id: order.id });
+    setBusyOrder("");
+    if (billError) { setError(billError.message); return; }
+    setMessage(tx.billRequested); await load();
+  }
+
   const statusText = (status: string) => status === "ready" ? tx.ready : status === "preparing" ? tx.preparing : status === "accepted" ? tx.accepted : tx.received;
 
   return <main className={`waiter-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
@@ -161,6 +170,8 @@ export default function WaiterDashboardPage() {
         {order.notes && <p className="waiter-order-note">{order.notes}</p>}
         <footer><b>{Number(order.total_sar).toFixed(2)} SAR</b><span>{order.payment_status === "paid" ? tx.paid : tx.unpaid}</span></footer>
         <div className="waiter-order-actions">
+          {order.payment_status === "unpaid" && !order.bill_requested_at && <button className="admin-outline" disabled={busyOrder === order.id} onClick={() => void requestBill(order)}>{tx.requestBill}</button>}
+          {order.bill_requested_at && <span className="waiter-bill-requested">✓ {tx.billRequested}</span>}
           {order.payment_status === "unpaid" && order.status !== "ready" && <button className="admin-outline" onClick={() => startAddItems(order)}>{tx.addMore}</button>}
           {order.status === "ready" && <button className="admin-primary" disabled={busyOrder === order.id} onClick={() => void markServed(order)}>{busyOrder === order.id ? (rtl ? "جارٍ الحفظ…" : "Saving…") : tx.markServed}</button>}
         </div>
