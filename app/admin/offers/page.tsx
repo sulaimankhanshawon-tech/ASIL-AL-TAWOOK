@@ -37,7 +37,7 @@ export default function AdminOffersPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("");\n  const [rtl, setRtl] = useState(false);\n  useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);\n  const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
@@ -134,18 +134,18 @@ export default function AdminOffersPage() {
     else { setMessage("Offer deleted."); if (editing === offer.id) reset(); await load(); }
   }
 
-  return <main className="admin-dashboard admin-offers-page">
+  return <main className="admin-dashboard admin-offers-page" className={rtl ? "admin-dashboard admin-offers-page admin-rtl" : "admin-dashboard admin-offers-page"} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar">
       <a className="admin-logo" href="/">A<span>.</span></a>
       <div><b>ASIL AL TAWOOK</b><small>Offers & promotions · العروض والخصومات</small></div>
-      <a className="admin-outline admin-link-button" href="/admin">Dashboard</a>
+      <button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Dashboard</a>
     </header>
     <section className="admin-welcome offers-welcome">
-      <div><p className="admin-kicker">PROMOTIONS CONTROL</p><h1>Offers manager</h1><p>Create bilingual offers, choose when they run, and control whether customers can see them.</p></div>
-      <button className="admin-outline admin-link-button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button>
+      <div><p className="admin-kicker">PROMOTIONS CONTROL</p><h1>{rtl ? "إدارة العروض" : "Offers manager"}</h1><p>Create bilingual offers, choose when they run, and control whether customers can see them.</p></div>
+      <button className="admin-outline admin-link-button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> {rtl ? "تحديث" : "Refresh"}</button>
     </section>
     <form className="offer-editor" onSubmit={save}>
-      <div className="offer-editor-heading"><div><p className="admin-kicker">{editing ? "EDIT PROMOTION" : "NEW PROMOTION"}</p><h2>{editing ? "Update offer" : "Create an offer"}</h2></div><Megaphone size={23}/></div>
+      <div className="offer-editor-heading"><div><p className="admin-kicker">{editing ? "EDIT PROMOTION" : "NEW PROMOTION"}</p><h2>{rtl ? (editing ? "تحديث العرض" : "إنشاء عرض") : (editing ? "Update offer" : "Create an offer")}</h2></div><Megaphone size={23}/></div>
       <div className="offer-form-grid">
         <label>Offer title (English)<input value={draft.title_en} onChange={e=>setDraft({...draft,title_en:e.target.value})} required maxLength={100} placeholder="Weekend special"/></label>
         <label>عنوان العرض (العربية)<input dir="rtl" value={draft.title_ar} onChange={e=>setDraft({...draft,title_ar:e.target.value})} required maxLength={100} placeholder="عرض نهاية الأسبوع"/></label>
@@ -162,10 +162,10 @@ export default function AdminOffersPage() {
       <label className="offer-publish-toggle"><input type="checkbox" checked={draft.is_published} onChange={e=>setDraft({...draft,is_published:e.target.checked})}/> Publish this offer when saved</label>
       <p className="offer-editor-note"><CalendarDays size={14}/> The percentage is applied automatically to customer menu prices, cart totals and database-calculated orders. Whole-menu discounts apply to every available item; item discounts apply only to the selected item. Discounts do not stack. Creating an offer does not send WhatsApp messages.</p>
       {(error || message) && <p className={error ? "admin-error" : "admin-success"}>{error || message}</p>}
-      <div className="offer-editor-actions"><button className="admin-primary" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : <><Plus size={15}/> Create offer</>}</button>{editing && <button type="button" className="admin-outline" onClick={reset} disabled={busy}>Cancel edit</button>}</div>
+      <div className="offer-editor-actions"><button className="admin-primary" disabled={busy}>{busy ? (rtl ? "جارٍ الحفظ…" : "Saving…") : editing ? (rtl ? "حفظ التغييرات" : "Save changes") : <><Plus size={15}/> {rtl ? "إنشاء عرض" : "Create offer"}</>}</button>{editing && <button type="button" className="admin-outline" onClick={reset} disabled={busy}>Cancel edit</button>}</div>
     </form>
     <section className="offer-list-section">
-      <div className="offer-list-heading"><div><p className="admin-kicker">PROMOTION LIBRARY</p><h2>All offers <span>{offers.length}</span></h2></div><small>{offers.filter(o=>o.is_published).length} marked as published</small></div>
+      <div className="offer-list-heading"><div><p className="admin-kicker">PROMOTION LIBRARY</p><h2>{rtl ? "كل العروض" : "All offers"} <span>{offers.length}</span></h2></div><small>{offers.filter(o=>o.is_published).length} marked as published</small></div>
       {loading ? <div className="offer-empty">Loading offers…</div> : offers.length === 0 ? <div className="offer-empty"><Megaphone size={25}/><b>No offers created yet</b><span>Create your first bilingual promotion above.</span></div> :
         <div className="offer-list">{offers.map(offer=><article className="offer-card" key={offer.id}>
           {offer.image_url && <img src={offer.image_url} alt="" />}
