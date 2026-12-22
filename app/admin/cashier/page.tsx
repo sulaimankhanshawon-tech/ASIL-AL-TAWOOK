@@ -101,7 +101,7 @@ export default function CashierPage() {
     </section>
     <section className="cashier-loyalty">
       <div><p className="admin-kicker">{tx.rewards}</p><h2>{tx.redeemTitle}</h2><p>{tx.redeemDesc}</p></div>
-      <div className="cashier-loyalty-form"><input aria-label={tx.phone} value={loyaltyPhone} onChange={event => setLoyaltyPhone(event.target.value)} placeholder={tx.phone} inputMode="tel" /><button className="admin-primary" disabled={loyaltyBusy || loyaltyPhone.trim().length < 8} onClick={() => void redeemLoyaltyReward()}>{loyaltyBusy ? "Redeeming…" : tx.redeem}</button></div>
+      <div className="cashier-loyalty-form"><input aria-label={tx.phone} value={loyaltyPhone} onChange={event => setLoyaltyPhone(event.target.value)} placeholder={tx.phone} inputMode="tel" /><button className="admin-primary" disabled={loyaltyBusy || loyaltyPhone.trim().length < 8} onClick={() => void redeemLoyaltyReward()}>{loyaltyBusy ? (rtl ? "جارٍ الاستبدال…" : "Redeeming…") : tx.redeem}</button></div>
       {loyaltyError && <p className="cashier-error">{loyaltyError}</p>}
       {loyaltyMessage && <p className="cashier-loyalty-success">✓ {loyaltyMessage}</p>}
     </section>
@@ -109,9 +109,9 @@ export default function CashierPage() {
     <section className="cashier-controls"><div className="cashier-tabs">
       {(["unpaid","paid","all"] as Filter[]).map(value => <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value === "all" ? tx.all : value === "paid" ? tx.paid : tx.unpaid}</button>)}
     </div><button className="admin-outline cashier-refresh" onClick={() => void loadOrders()}>{tx.refresh}</button></section>
-    {loading ? <p className="kitchen-loading">Loading cashier orders…</p> : <section className="cashier-list">
+    {loading ? <p className="kitchen-loading">{tx.loading}</p> : <section className="cashier-list">
       {visible.length === 0 ? <p className="cashier-empty">{tx.empty}</p> : visible.map(order => <article className="cashier-card" key={order.id}>
-        <header className="cashier-card-top"><div><div className="cashier-order-num">#{order.order_number}</div><div className="cashier-meta">{order.order_type === "dine_in" ? `Dine in · Table ${order.table_number || "—"}` : "Pickup"}</div></div><time className="cashier-time">{new Date(order.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time></header>
+        <header className="cashier-card-top"><div><div className="cashier-order-num">#{order.order_number}</div><div className="cashier-meta">{order.order_type === "dine_in" ? `${rtl ? "داخل المطعم" : "Dine in"} · ${rtl ? "الطاولة" : "Table"} ${order.table_number || "—"}` : (rtl ? "استلام" : "Pickup")}</div></div><time className="cashier-time">{new Date(order.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time></header>
         <div className="cashier-tags"><span className={`cashier-tag ${order.payment_status}`}>{order.payment_status === "paid" ? tx.confirmed : tx.due}</span><span className="cashier-tag">{tx.kitchenStatus}: {order.status}</span></div>
         <p className="cashier-customer">{order.customer_name || tx.customer}</p><p className="cashier-phone">{order.customer_phone}</p>
         <div className="cashier-items">{order.items.map(item => <div className="cashier-item" key={item.id}><span>{item.quantity} × {item.item_name_en} <small dir="rtl">{item.item_name_ar}</small></span><b>{Number(item.discount_percent)>0 ? <><s>{(Number(item.original_unit_price_sar)*Number(item.quantity)).toFixed(2)}</s> {Number(item.line_total_sar).toFixed(2)}</> : Number(item.line_total_sar).toFixed(2)} SAR</b></div>)}</div>
