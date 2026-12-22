@@ -25,7 +25,7 @@ export default function AdminNotificationsPage() {
   const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
 
   const load = useCallback(async () => {
-    if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
+    if (!supabase) { setError((rtl ? "متغيرات Supabase غير متوفرة." : "Supabase environment variables are missing.")); setLoading(false); return; }
     const { data, error: queryError } = await supabase.from("restaurant_notifications")
       .select("id,order_number,event_key,title_en,title_ar,body_en,body_ar,created_at,read_at")
       .eq("audience", "staff").order("created_at", { ascending: false }).limit(100);
@@ -83,19 +83,19 @@ export default function AdminNotificationsPage() {
 
   async function enableBrowserNotifications() {
     if (!supabase) return;
-    setPushStatus("Enabling background phone notifications…");
+    setPushStatus((rtl ? "جارٍ تفعيل إشعارات الهاتف في الخلفية…" : "Enabling background phone notifications…"));
     try {
       const subscription = await createBrowserPushSubscription();
       const keys = subscription.keys;
-      if (!subscription.endpoint || !keys?.p256dh || !keys?.auth) throw new Error("Browser did not return a complete push subscription.");
+      if (!subscription.endpoint || !keys?.p256dh || !keys?.auth) throw new Error((rtl ? "لم يُرجع المتصفح اشتراك إشعارات مكتملًا." : "Browser did not return a complete push subscription."));
       const { error: saveError } = await supabase.rpc("save_staff_push_subscription", {
         p_endpoint: subscription.endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth
       });
       if (saveError) throw saveError;
       setPermission("granted");
-      setPushStatus("Background phone notifications enabled for this staff device.");
+      setPushStatus((rtl ? "تم تفعيل إشعارات الهاتف في الخلفية لهذا الجهاز." : "Background phone notifications enabled for this staff device."));
     } catch (e) {
-      setPushStatus(e instanceof Error ? e.message : "Could not enable phone notifications.");
+      setPushStatus(e instanceof Error ? e.message : (rtl ? "تعذر تفعيل إشعارات الهاتف." : "Could not enable phone notifications."));
     }
   }
 
@@ -103,18 +103,18 @@ export default function AdminNotificationsPage() {
   return <main className={`staff-notifications-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant control · مركز التحكم</small></div><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
     <section className="staff-notifications-toolbar">
-      <div><p className="admin-kicker">LIVE RESTAURANT ACTIVITY</p><h1>{rtl ? "الإشعارات" : "Notifications"}</h1><p>New customer orders appear here automatically.</p></div>
+      <div><p className="admin-kicker">LIVE RESTAURANT ACTIVITY</p><h1>{rtl ? "الإشعارات" : "Notifications"}</h1><p>{rtl ? "ستظهر طلبات العملاء الجديدة هنا تلقائيًا." : "New customer orders appear here automatically."}</p></div>
       <div className="staff-notification-actions"><button className="admin-outline" onClick={() => void load()}>{rtl ? "تحديث" : "Refresh"}</button><button className="admin-primary" disabled={unread === 0 || busyId === "all"} onClick={() => void markAllRead()}>{busyId === "all" ? (rtl ? "جارٍ التحديث…" : "Updating…") : (rtl ? "تحديد الكل كمقروء" : "Mark all as read")}</button></div>
     </section>
-    <section className="staff-notification-summary"><div><span>Unread notifications</span><b>{unread}</b></div><div><span>Total loaded</span><b>{notices.length}</b></div><div className="staff-browser-setting"><span>Phone / browser alerts</span><b>{permission === "granted" ? "Enabled" : permission === "denied" ? "Blocked in browser settings" : permission === "unsupported" ? "Not supported" : "Not enabled"}</b>{(permission === "default") && <button className="admin-outline" onClick={() => void enableBrowserNotifications()}>{rtl ? "تفعيل إشعارات الهاتف" : "Enable phone push"}</button>}</div></section>
+    <section className="staff-notification-summary"><div><span>{rtl ? "الإشعارات غير المقروءة" : "Unread notifications"}</span><b>{unread}</b></div><div><span>{rtl ? "إجمالي الإشعارات" : "Total loaded"}</span><b>{notices.length}</b></div><div className="staff-browser-setting"><span>{rtl ? "تنبيهات الهاتف والمتصفح" : "Phone / browser alerts"}</span><b>{permission === "granted" ? (rtl ? "مفعّلة" : "Enabled") : permission === "denied" ? (rtl ? "محظورة في إعدادات المتصفح" : "Blocked in browser settings") : permission === "unsupported" ? (rtl ? "غير مدعومة" : "Not supported") : (rtl ? "غير مفعّلة" : "Not enabled")}</b>{(permission === "default") && <button className="admin-outline" onClick={() => void enableBrowserNotifications()}>{rtl ? "تفعيل إشعارات الهاتف" : "Enable phone push"}</button>}</div></section>
     {error && <p className="staff-notification-error">{error}</p>}
     {pushStatus && <p className="staff-notification-error">{pushStatus}</p>}
     <section className="staff-notification-list">
-      {loading ? <p className="staff-notification-empty">Loading notifications…</p> : notices.length === 0 ? <div className="staff-notification-empty"><span>✦</span><b>You’re all caught up.</b><p>New orders will appear here as soon as customers place them.</p></div> : notices.map(n => <article className={n.read_at ? "staff-notice is-read" : "staff-notice is-unread"} key={n.id}>
-        <span className="staff-notice-mark">{n.read_at ? "✓" : "●"}</span><div className="staff-notice-copy"><div className="staff-notice-heading"><b>{n.title_en}</b><span>#{n.order_number}</span></div><p>{n.body_en}</p><small dir="rtl">{n.title_ar} · {n.body_ar}</small><time>{new Date(n.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time></div>
-        {!n.read_at && <button className="admin-text-button" disabled={busyId === n.id} onClick={() => void markRead(n)}>{busyId === n.id ? "Saving…" : "Mark read"}</button>}
+      {loading ? <p className="staff-notification-empty">{rtl ? "جارٍ تحميل الإشعارات…" : "Loading notifications…"}</p> : notices.length === 0 ? <div className="staff-notification-empty"><span>✦</span><b>{rtl ? "لا توجد إشعارات جديدة." : "You’re all caught up."}</b><p>{rtl ? "ستظهر الطلبات الجديدة هنا فور إرسال العملاء لها." : "New orders will appear here as soon as customers place them."}</p></div> : notices.map(n => <article className={n.read_at ? "staff-notice is-read" : "staff-notice is-unread"} key={n.id}>
+        <span className="staff-notice-mark">{n.read_at ? "✓" : "●"}</span><div className="staff-notice-copy"><div className="staff-notice-heading"><b>{rtl && n.title_ar ? n.title_ar : n.title_en}</b><span>#{n.order_number}</span></div><p>{rtl && n.body_ar ? n.body_ar : n.body_en}</p><small dir="rtl">{n.title_ar} · {n.body_ar}</small><time>{new Date(n.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time></div>
+        {!n.read_at && <button className="admin-text-button" disabled={busyId === n.id} onClick={() => void markRead(n)}>{busyId === n.id ? (rtl ? "جارٍ الحفظ…" : "Saving…") : (rtl ? "تحديد كمقروء" : "Mark read")}</button>}
       </article>)}
     </section>
-    <p className="staff-notification-footnote">Keep this page open to receive instant in-app updates. Browser alerts work while the site is open; background phone alerts will be added with push notification setup.</p>
+    <p className="staff-notification-footnote">{rtl ? "اترك هذه الصفحة مفتوحة لاستقبال التحديثات الفورية داخل التطبيق. تعمل تنبيهات المتصفح أثناء فتح الموقع، كما يمكن استقبال إشعارات الهاتف في الخلفية على الأجهزة المفعّلة." : "Keep this page open to receive instant in-app updates. Browser alerts work while the site is open; background phone alerts are available on enabled devices."}</p>
   </main>;
 }
