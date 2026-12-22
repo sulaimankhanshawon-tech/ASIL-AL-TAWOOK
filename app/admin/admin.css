@@ -318,3 +318,5 @@
 .waiter-page.admin-rtl .waiter-alert{border-left:0;border-right:3px solid #A66F45}
 @media(max-width:1000px){.waiter-table-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.waiter-active-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.waiter-hero{padding:22px 3%;align-items:flex-start}.waiter-hero h1{font-size:31px}.waiter-table-section,.waiter-active-section{padding-left:3%;padding-right:3%}.waiter-workspace{padding-left:3%;padding-right:3%;grid-template-columns:1fr}.waiter-cart-panel{position:static;grid-row:1}.waiter-menu-grid{grid-template-columns:1fr}.waiter-active-grid{grid-template-columns:1fr}.waiter-fields{grid-template-columns:1fr}.waiter-fields label:first-child{max-width:none}.waiter-topbar{padding:0 3%;height:auto;min-height:70px;flex-wrap:wrap}.waiter-topbar>div{flex:1;min-width:130px}.waiter-topbar .admin-link-button{font-size:9px;padding:8px}}
+
+.waiter-bill-requested{font-size:9px;color:#267047;font-weight:700;align-self:center;padding:8px 4px}
