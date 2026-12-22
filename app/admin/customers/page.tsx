@@ -24,7 +24,7 @@ export default function AdminCustomersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "opted-in" | "not-opted-in">("all");
+  const [filter, setFilter] = useState<"all" | "opted-in" | "not-opted-in">("all");\n  const [rtl, setRtl] = useState(false);\n  useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);\n  const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
@@ -71,16 +71,16 @@ export default function AdminCustomersPage() {
   const optedIn = customers.filter(c => c.whatsapp_marketing_opt_in).length;
   const totalOrders = customers.reduce((sum, c) => sum + Number(c.total_orders || 0), 0);
 
-  return <main className="admin-dashboard customer-admin-page">
+  return <main className="admin-dashboard customer-admin-page" className={rtl ? "admin-dashboard customer-admin-page admin-rtl" : "admin-dashboard customer-admin-page"} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar">
       <a className="admin-logo" href="/">A<span>.</span></a>
       <div><b>ASIL AL TAWOOK</b><small>Customer database · قاعدة بيانات العملاء</small></div>
-      <a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a>
+      <button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a>
     </header>
 
     <section className="admin-welcome customer-welcome">
-      <div><p className="admin-kicker">CUSTOMER RELATIONSHIPS</p><h1>Customer database</h1><p>Customer details are collected for order management. WhatsApp marketing is limited to customers who explicitly opted in.</p></div>
-      <button className="admin-outline customer-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button>
+      <div><p className="admin-kicker">CUSTOMER RELATIONSHIPS</p><h1>{rtl ? "قاعدة بيانات العملاء" : "Customer database"}</h1><p>Customer details are collected for order management. WhatsApp marketing is limited to customers who explicitly opted in.</p></div>
+      <button className="admin-outline customer-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> {rtl ? "تحديث" : "Refresh"}</button>
     </section>
 
     <section className="admin-stats customer-stats">
@@ -92,13 +92,13 @@ export default function AdminCustomersPage() {
 
     <section className="customer-database-panel">
       <div className="customer-database-heading">
-        <div><p className="admin-kicker">CUSTOMER DIRECTORY</p><h2>All customers <span>{filtered.length}</span></h2></div>
+        <div><p className="admin-kicker">CUSTOMER DIRECTORY</p><h2>{rtl ? "كل العملاء" : "All customers"} <span>{filtered.length}</span></h2></div>
         <div className="customer-search-wrap"><Search size={16}/><input aria-label="Search customers" placeholder="Search name or phone number…" value={search} onChange={e => setSearch(e.target.value)}/></div>
       </div>
       <div className="customer-filter-tabs">
-        <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All customers</button>
-        <button className={filter === "opted-in" ? "active" : ""} onClick={() => setFilter("opted-in")}>WhatsApp opted in</button>
-        <button className={filter === "not-opted-in" ? "active" : ""} onClick={() => setFilter("not-opted-in")}>Not opted in</button>
+        <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{rtl ? "كل العملاء" : "All customers"}</button>
+        <button className={filter === "opted-in" ? "active" : ""} onClick={() => setFilter("opted-in")}>{rtl ? "موافقون على واتساب" : "WhatsApp opted in"}</button>
+        <button className={filter === "not-opted-in" ? "active" : ""} onClick={() => setFilter("not-opted-in")}>{rtl ? "غير موافقين" : "Not opted in"}</button>
       </div>
 
       {error && <p className="customer-db-error">{error.includes("customer_marketing_contacts") || error.includes("permission") ? "Customer database access is not enabled yet. Run the customer database access SQL file in Supabase SQL Editor, then refresh this page." : error}</p>}
