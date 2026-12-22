@@ -16,6 +16,7 @@ export default function WaiterDashboardPage() {
   const [rtl, setRtl] = useState(false);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<ActiveOrder[]>([]);
+  const [tableCount, setTableCount] = useState(4);
   const [table, setTable] = useState("1");
   const [customerName, setCustomerName] = useState("");
   const [notes, setNotes] = useState("");
@@ -48,16 +49,20 @@ export default function WaiterDashboardPage() {
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase connection is unavailable."); setLoading(false); return; }
-    const [menuResult, orderResult] = await Promise.all([
+    const [menuResult, orderResult, tableResult] = await Promise.all([
       supabase.from("menu_items").select("id,name_en,name_ar,price_sar,image_url").eq("is_available", true).order("sort_order").order("name_en"),
-      supabase.rpc("waiter_get_active_orders")
+      supabase.rpc("waiter_get_active_orders"),
+      supabase.from("restaurant_table_settings").select("table_count").eq("id", true).maybeSingle()
     ]);
-    if (menuResult.error || orderResult.error) {
-      setError(menuResult.error?.message || orderResult.error?.message || "Could not load waiter data.");
+    if (menuResult.error || orderResult.error || tableResult.error) {
+      setError(menuResult.error?.message || orderResult.error?.message || tableResult.error?.message || "Could not load waiter data.");
       setLoading(false); return;
     }
     setMenu((menuResult.data || []) as MenuItem[]);
     setOrders((orderResult.data || []) as ActiveOrder[]);
+    const configuredCount = Number(tableResult.data?.table_count || 4);
+    setTableCount(Math.max(1, Math.min(100, configuredCount)));
+    setTable(current => Number(current) > configuredCount ? "1" : current);
     setError("");
     setLoading(false);
   }, []);
@@ -71,10 +76,10 @@ export default function WaiterDashboardPage() {
     return () => { window.clearInterval(timer); if (channel) void supabase?.removeChannel(channel); };
   }, [load]);
 
-  const tables = useMemo(() => Array.from({ length: 100 }, (_, i) => String(i + 1)).map(number => {
+  const tables = useMemo(() => Array.from({ length: tableCount }, (_, i) => String(i + 1)).map(number => {
     const tableOrders = orders.filter(order => order.table_number === number);
     return { number, occupied: tableOrders.length > 0, ready: tableOrders.some(order => order.status === "ready"), count: tableOrders.length };
-  }), [orders]);
+  }), [orders, tableCount]);
   const cartTotal = cart.reduce((sum, line) => sum + Number(line.item.price_sar) * line.quantity, 0);
 
   function addItem(item: MenuItem) {
