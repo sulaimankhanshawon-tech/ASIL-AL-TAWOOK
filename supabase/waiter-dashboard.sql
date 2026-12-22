@@ -20,6 +20,7 @@ begin
         'notes', o.notes,
         'status', o.status,
         'payment_status', o.payment_status,
+        'bill_requested_at', o.bill_requested_at,
         'subtotal_sar', o.subtotal_sar,
         'discount_sar', coalesce(o.discount_sar, 0),
         'total_sar', o.total_sar,
