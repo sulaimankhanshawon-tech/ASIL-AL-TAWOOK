@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import "../admin.css";
 
-type Order = { id:string; order_number:number; order_type:"dine_in"|"pickup"; status:string; payment_status:string; total_sar:number; created_at:string };
-type Item = { order_id:string; item_name_en:string; item_name_ar:string; quantity:number; line_total_sar:number };
+type Order = { id:string; order_number:number; order_type:"dine_in"|"pickup"; status:string; payment_status:string; subtotal_sar:number; discount_sar:number; total_sar:number; created_at:string };
+type Item = { order_id:string; item_name_en:string; item_name_ar:string; quantity:number; line_total_sar:number; discount_sar:number };
 
 function localDateValue(date:Date) {
   const offset = date.getTimezoneOffset();
@@ -29,14 +29,14 @@ export default function SalesReportPage() {
     const start=new Date(date+"T00:00:00").toISOString();
     const end=new Date(new Date(date+"T00:00:00").getTime()+86400000).toISOString();
     const {data:orderData,error:orderError}=await supabase.from("restaurant_orders")
-      .select("id,order_number,order_type,status,payment_status,total_sar,created_at")
+      .select("id,order_number,order_type,status,payment_status,subtotal_sar,discount_sar,total_sar,created_at")
       .gte("created_at",start).lt("created_at",end).neq("status","cancelled").order("created_at",{ascending:true});
     if(orderError){setError(orderError.message);setLoading(false);return;}
     const rows=(orderData||[]) as Order[];
     setOrders(rows);
     if(rows.length){
       const {data:itemData,error:itemError}=await supabase.from("restaurant_order_items")
-        .select("order_id,item_name_en,item_name_ar,quantity,line_total_sar")
+        .select("order_id,item_name_en,item_name_ar,quantity,line_total_sar,discount_sar")
         .in("order_id",rows.map(x=>x.id));
       if(itemError){setError(itemError.message);setItems([]);setLoading(false);return;}
       setItems((itemData||[]) as Item[]);
@@ -66,7 +66,7 @@ export default function SalesReportPage() {
     const sum=(list:Order[])=>list.reduce((n,o)=>n+Number(o.total_sar),0);
     const byItem=new Map<string,{en:string;ar:string;qty:number;total:number}>();
     items.forEach(i=>{const key=i.item_name_en+"|"+i.item_name_ar;const v=byItem.get(key)||{en:i.item_name_en,ar:i.item_name_ar,qty:0,total:0};v.qty+=Number(i.quantity);v.total+=Number(i.line_total_sar);byItem.set(key,v);});
-    return {paid:paid.length,unpaid:unpaid.length,refunded:refunded.length,paidTotal:sum(paid),unpaidTotal:sum(unpaid),dineIn:orders.filter(o=>o.order_type==="dine_in").length,pickup:orders.filter(o=>o.order_type==="pickup").length,items:[...byItem.values()].sort((a,b)=>b.qty-a.qty)};
+    return {paid:paid.length,unpaid:unpaid.length,refunded:refunded.length,paidTotal:sum(paid),unpaidTotal:sum(unpaid),discountTotal:orders.reduce((n,o)=>n+Number(o.discount_sar||0),0),dineIn:orders.filter(o=>o.order_type==="dine_in").length,pickup:orders.filter(o=>o.order_type==="pickup").length,items:[...byItem.values()].sort((a,b)=>b.qty-a.qty)};
   },[orders,items]);
 
   const downloadPdf=async()=>{
@@ -127,7 +127,7 @@ export default function SalesReportPage() {
       y+=19;
       line("DINE-IN ORDERS",String(stats.dineIn),margin,y);
       line("PICKUP ORDERS",String(stats.pickup),margin+col,y);
-      line("REFUNDED ORDERS",String(stats.refunded),margin+col*2,y);
+      line("REFUNDED ORDERS",String(stats.refunded),margin+col*2,y);\n      line("DISCOUNTS GIVEN",stats.discountTotal.toFixed(2)+" SAR",margin+col*3,y);
       y+=17;
       section("ORDER SUMMARY");
       table(["Order","Time","Type","Kitchen status","Payment","Total SAR"],
@@ -158,7 +158,7 @@ export default function SalesReportPage() {
         <div className="sales-report-stats">
           <article><span>Paid sales</span><b>{stats.paidTotal.toFixed(2)} SAR</b><small>{stats.paid} paid orders</small></article>
           <article><span>Unpaid value</span><b>{stats.unpaidTotal.toFixed(2)} SAR</b><small>{stats.unpaid} unpaid orders</small></article>
-          <article><span>Total orders</span><b>{orders.length}</b><small>{stats.refunded} refunded</small></article>
+          <article><span>Discounts given</span><b>{stats.discountTotal.toFixed(2)} SAR</b><small>Included in final order totals</small></article>
           <article><span>Order channels</span><b>{stats.dineIn} / {stats.pickup}</b><small>Dine-in / Pickup</small></article>
         </div>
         <h3>Order summary</h3>
