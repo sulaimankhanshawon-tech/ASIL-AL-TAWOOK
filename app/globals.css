@@ -496,3 +496,7 @@ footer{background:var(--forest);color:var(--cream)}
   text-align: end;
   margin: -.35rem 0 .8rem;
 }
+
+/* Keep the optional WhatsApp marketing choice directly beneath the phone field. */
+.checkout-fields .marketing-optin{display:flex;align-items:flex-start;gap:9px;margin-top:-5px;font-size:11px;line-height:1.45;cursor:pointer;color:#4d5548}
+.checkout-fields .marketing-optin input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;padding:0;accent-color:#17452F}
