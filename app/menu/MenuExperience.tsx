@@ -42,7 +42,7 @@ export default function MenuExperience() {
       (offer.discount_scope === "whole_menu" || (offer.discount_scope === "menu_item" && offer.menu_item_id === item.id)))
     .reduce((best, offer) => Math.max(best, Number(offer.discount_percent)), 0) : 0;
   const priceFor = (item: MenuItem) => Number(item.price_sar) * (1 - discountPercentFor(item) / 100);
-  const total = useMemo(() => cart.reduce((sum,line) => sum + priceFor(line.item) * line.quantity, 0), [cart, offers]);
+  const total = useMemo(() => cart.reduce((sum,line) => sum + priceFor(line.item) * line.quantity, 0), [cart, offers, whatsappOffers]);
   const originalTotal = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
   const visibleItems = category === "all" ? items : items.filter(i => i.category_id === category);
 
