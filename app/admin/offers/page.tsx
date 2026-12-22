@@ -134,7 +134,7 @@ export default function AdminOffersPage() {
     else { setMessage("Offer deleted."); if (editing === offer.id) reset(); await load(); }
   }
 
-  return <main className="admin-dashboard admin-offers-page" className={rtl ? "admin-dashboard admin-offers-page admin-rtl" : "admin-dashboard admin-offers-page"} dir={rtl ? "rtl" : "ltr"}>
+  return <main className={rtl ? "admin-dashboard admin-offers-page admin-rtl" : "admin-dashboard admin-offers-page"} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar">
       <a className="admin-logo" href="/">A<span>.</span></a>
       <div><b>ASIL AL TAWOOK</b><small>Offers & promotions · العروض والخصومات</small></div>
