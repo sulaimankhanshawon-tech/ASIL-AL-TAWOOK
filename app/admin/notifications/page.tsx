@@ -19,7 +19,10 @@ export default function AdminNotificationsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
-  const [pushStatus, setPushStatus] = useState("");\n  const [rtl, setRtl] = useState(false);\n  useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);\n  const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
+  const [pushStatus, setPushStatus] = useState("");
+  const [rtl, setRtl] = useState(false);
+  useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);
+  const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
