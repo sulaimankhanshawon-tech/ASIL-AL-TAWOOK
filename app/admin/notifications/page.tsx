@@ -101,7 +101,7 @@ export default function AdminNotificationsPage() {
 
   const unread = notices.filter(n => !n.read_at).length;
   return <main className={`staff-notifications-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
-    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant control · مركز التحكم</small></div><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
+    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant control · مركز التحكم</small></div><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
     <section className="staff-notifications-toolbar">
       <div><p className="admin-kicker">LIVE RESTAURANT ACTIVITY</p><h1>{rtl ? "الإشعارات" : "Notifications"}</h1><p>New customer orders appear here automatically.</p></div>
       <div className="staff-notification-actions"><button className="admin-outline" onClick={() => void load()}>{rtl ? "تحديث" : "Refresh"}</button><button className="admin-primary" disabled={unread === 0 || busyId === "all"} onClick={() => void markAllRead()}>{busyId === "all" ? (rtl ? "جارٍ التحديث…" : "Updating…") : (rtl ? "تحديد الكل كمقروء" : "Mark all as read")}</button></div>
