@@ -18,6 +18,15 @@ type Customer = {
   created_at: string;
 };
 
+function toWhatsAppNumber(value: string) {
+  let digits = String(value || "").replace(/\\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  // Convert Saudi local mobile formats (05XXXXXXXX or 5XXXXXXXX) to 9665XXXXXXXX.
+  if (digits.startsWith("0") && digits.length === 10) digits = "966" + digits.slice(1);
+  else if (digits.startsWith("5") && digits.length === 9) digits = "966" + digits;
+  return digits;
+}
+
 export default function AdminCustomersPage() {
   const router = useRouter();
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -111,11 +120,11 @@ export default function AdminCustomersPage() {
           <thead><tr><th>{rtl ? "العميل" : "Customer"}</th><th>{rtl ? "الهاتف" : "Phone"}</th><th>{rtl ? "الطلبات" : "Orders"}</th><th>{rtl ? "آخر طلب" : "Last order"}</th><th>{rtl ? "التسويق عبر واتساب" : "WhatsApp marketing"}</th><th>{rtl ? "التواصل" : "Contact"}</th></tr></thead>
           <tbody>{filtered.map(customer => <tr key={customer.phone_digits}>
             <td><b>{customer.customer_name || (rtl ? "عميل" : "Customer")}</b><small>{rtl ? "تاريخ الإضافة" : "Added"} {new Date(customer.created_at).toLocaleDateString()}</small></td>
-            <td dir="ltr">{customer.phone_display}</td>
+            <td dir="ltr">{customer.whatsapp_marketing_opt_in ? <a className="customer-phone-wa-link" href={`https://wa.me/${toWhatsAppNumber(customer.phone_digits)}`} target="_blank" rel="noopener noreferrer" aria-label={`Open WhatsApp chat with ${customer.phone_display}`}>{customer.phone_display}</a> : customer.phone_display}</td>
             <td><span className="customer-order-count">{customer.total_orders}</span></td>
             <td>{customer.last_order_at ? new Date(customer.last_order_at).toLocaleDateString() : "—"}</td>
             <td><span className={customer.whatsapp_marketing_opt_in ? "customer-consent yes" : "customer-consent no"}>{customer.whatsapp_marketing_opt_in ? (rtl ? "موافق" : "Opted in") : (rtl ? "غير موافق" : "Not opted in")}</span>{customer.whatsapp_marketing_opt_in && customer.whatsapp_consent_at && <small className="customer-consent-date">Since {new Date(customer.whatsapp_consent_at).toLocaleDateString()}</small>}</td>
-            <td>{customer.whatsapp_marketing_opt_in ? <a className="customer-wa-link" href={`https://wa.me/${customer.phone_digits}`} target="_blank" rel="noreferrer"><MessageCircle size={14}/> WhatsApp</a> : <span className="customer-no-contact">{rtl ? "لا توجد موافقة تسويقية" : "No marketing"}</span>}</td>
+            <td>{customer.whatsapp_marketing_opt_in ? <a className="customer-wa-link" href={`https://wa.me/${toWhatsAppNumber(customer.phone_digits)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={14}/> WhatsApp</a> : <span className="customer-no-contact">{rtl ? "لا توجد موافقة تسويقية" : "No marketing"}</span>}</td>
           </tr>)}</tbody>
         </table></div>
       }
