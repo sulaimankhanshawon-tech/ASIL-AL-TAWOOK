@@ -16,6 +16,9 @@ type Filter = "all" | "unpaid" | "paid";
 
 export default function CashierPage() {
   const router = useRouter();
+  const [rtl, setRtl] = useState(false);
+  useEffect(() => { setRtl(window.localStorage.getItem("asil-admin-language") === "ar"); }, []);
+  const tx = rtl ? { dashboard:"لوحة التحكم", title:"الكاشير / نقطة البيع", intro:"راجع الطلبات وأكد الدفع بعد استلام المبلغ فقط.", payment:"إدارة الدفع", kitchen:"شاشة المطبخ", awaiting:"بانتظار الدفع", paidShown:"الطلبات المدفوعة المعروضة", paidValue:"قيمة الطلبات المدفوعة · آخر 100", rewards:"مكافآت العملاء", redeemTitle:"استبدال مكافأة الولاء", redeemDesc:"أدخل رقم الهاتف المستخدم في بطاقة العميل ذات 12 ختمًا.", phone:"رقم هاتف العميل", redeem:"استبدال المكافأة", all:"كل الطلبات", paid:"مدفوع", unpaid:"غير مدفوع", refresh:"تحديث", loading:"جارٍ تحميل الطلبات…", empty:"لا توجد طلبات لعرضها", confirm:"تأكيد استلام الدفع", paidLabel:"تم الدفع", due:"الدفع مستحق", confirmed:"تم تأكيد الدفع", customer:"العميل", note:"ملاحظة", kitchenStatus:"حالة المطبخ" } : { dashboard:"Admin dashboard", title:"Cashier / POS", intro:"Review orders and confirm payment only after receiving it.", payment:"PAYMENT CONTROL", kitchen:"Kitchen display", awaiting:"Awaiting payment", paidShown:"Paid orders shown", paidValue:"Paid order value · latest 100", rewards:"CUSTOMER REWARDS", redeemTitle:"Redeem loyalty reward", redeemDesc:"Enter the same phone number used on the customer’s 12-stamp card.", phone:"Customer phone number", redeem:"Redeem reward", all:"All orders", paid:"Paid", unpaid:"Unpaid", refresh:"Refresh", loading:"{tx.loading}", empty:"No orders to show", confirm:tx.confirm, paidLabel:"Paid", due:"Payment due", confirmed:"Payment confirmed", customer:"Customer", note:"Note", kitchenStatus:"Kitchen" };
   const [orders, setOrders] = useState<CashierOrder[]>([]);
   const [filter, setFilter] = useState<Filter>("unpaid");
   const [loading, setLoading] = useState(true);
@@ -88,32 +91,32 @@ export default function CashierPage() {
     setLoyaltyPhone("");
   }
 
-  return <main className="cashier-page">
-    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Cashier · الكاشير</small></div><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
-    <section className="cashier-toolbar"><div><p className="admin-kicker">PAYMENT CONTROL</p><h1>Cashier / POS</h1><p>Review orders and confirm payment only after receiving it.</p></div><a className="admin-outline admin-link-button" href="/admin/kitchen">Kitchen display ↗</a></section>
+  return <main className={`cashier-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
+    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Cashier · الكاشير</small></div><a className="admin-outline admin-link-button" href="/admin">{tx.dashboard}</a><button className="admin-outline admin-language-toggle" onClick={() => { const next = !rtl; setRtl(next); window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); }}>{rtl ? "English" : "العربية"}</button></header>
+    <section className="cashier-toolbar"><div><p className="admin-kicker">{tx.payment}</p><h1>{tx.title}</h1><p>{tx.intro}</p></div><a className="admin-outline admin-link-button" href="/admin/kitchen">{tx.kitchen} ↗</a></section>
     <section className="cashier-stats">
-      <article><span>Awaiting payment</span><b>{unpaidCount}</b></article>
-      <article><span>Paid orders shown</span><b>{orders.filter(order => order.payment_status === "paid").length}</b></article>
-      <article><span>Paid order value · latest 100</span><b>{paidTotal.toFixed(2)} SAR</b></article>
+      <article><span>{tx.awaiting}</span><b>{unpaidCount}</b></article>
+      <article><span>{tx.paidShown}</span><b>{orders.filter(order => order.payment_status === "paid").length}</b></article>
+      <article><span>{tx.paidValue}</span><b>{paidTotal.toFixed(2)} SAR</b></article>
     </section>
     <section className="cashier-loyalty">
-      <div><p className="admin-kicker">CUSTOMER REWARDS</p><h2>Redeem loyalty reward</h2><p>Enter the same phone number used on the customer’s 12-stamp card. Redemption resets the stamp card for the next cycle.</p></div>
-      <div className="cashier-loyalty-form"><input aria-label="Customer loyalty phone number" value={loyaltyPhone} onChange={event => setLoyaltyPhone(event.target.value)} placeholder="Customer phone number" inputMode="tel" /><button className="admin-primary" disabled={loyaltyBusy || loyaltyPhone.trim().length < 8} onClick={() => void redeemLoyaltyReward()}>{loyaltyBusy ? "Redeeming…" : "Redeem reward"}</button></div>
+      <div><p className="admin-kicker">{tx.rewards}</p><h2>{tx.redeemTitle}</h2><p>{tx.redeemDesc}</p></div>
+      <div className="cashier-loyalty-form"><input aria-label={tx.phone} value={loyaltyPhone} onChange={event => setLoyaltyPhone(event.target.value)} placeholder={tx.phone} inputMode="tel" /><button className="admin-primary" disabled={loyaltyBusy || loyaltyPhone.trim().length < 8} onClick={() => void redeemLoyaltyReward()}>{loyaltyBusy ? "Redeeming…" : tx.redeem}</button></div>
       {loyaltyError && <p className="cashier-error">{loyaltyError}</p>}
       {loyaltyMessage && <p className="cashier-loyalty-success">✓ {loyaltyMessage}</p>}
     </section>
     {error && <p className="cashier-error">{error}</p>}
     <section className="cashier-controls"><div className="cashier-tabs">
-      {(["unpaid","paid","all"] as Filter[]).map(value => <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value === "all" ? "All orders" : value === "paid" ? "Paid" : "Unpaid"}</button>)}
-    </div><button className="admin-outline cashier-refresh" onClick={() => void loadOrders()}>Refresh</button></section>
+      {(["unpaid","paid","all"] as Filter[]).map(value => <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value === "all" ? tx.all : value === "paid" ? tx.paid : tx.unpaid}</button>)}
+    </div><button className="admin-outline cashier-refresh" onClick={() => void loadOrders()}>{tx.refresh}</button></section>
     {loading ? <p className="kitchen-loading">Loading cashier orders…</p> : <section className="cashier-list">
-      {visible.length === 0 ? <p className="cashier-empty">No {filter === "all" ? "" : filter + " "}orders to show.</p> : visible.map(order => <article className="cashier-card" key={order.id}>
+      {visible.length === 0 ? <p className="cashier-empty">{tx.empty}</p> : visible.map(order => <article className="cashier-card" key={order.id}>
         <header className="cashier-card-top"><div><div className="cashier-order-num">#{order.order_number}</div><div className="cashier-meta">{order.order_type === "dine_in" ? `Dine in · Table ${order.table_number || "—"}` : "Pickup"}</div></div><time className="cashier-time">{new Date(order.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time></header>
-        <div className="cashier-tags"><span className={`cashier-tag ${order.payment_status}`}>{order.payment_status === "paid" ? "Payment confirmed" : "Payment due"}</span><span className="cashier-tag">Kitchen: {order.status}</span></div>
-        <p className="cashier-customer">{order.customer_name || "Customer"}</p><p className="cashier-phone">{order.customer_phone}</p>
+        <div className="cashier-tags"><span className={`cashier-tag ${order.payment_status}`}>{order.payment_status === "paid" ? tx.confirmed : tx.due}</span><span className="cashier-tag">{tx.kitchenStatus}: {order.status}</span></div>
+        <p className="cashier-customer">{order.customer_name || tx.customer}</p><p className="cashier-phone">{order.customer_phone}</p>
         <div className="cashier-items">{order.items.map(item => <div className="cashier-item" key={item.id}><span>{item.quantity} × {item.item_name_en} <small dir="rtl">{item.item_name_ar}</small></span><b>{Number(item.discount_percent)>0 ? <><s>{(Number(item.original_unit_price_sar)*Number(item.quantity)).toFixed(2)}</s> {Number(item.line_total_sar).toFixed(2)}</> : Number(item.line_total_sar).toFixed(2)} SAR</b></div>)}</div>
-        {order.notes && <p className="kitchen-note">Note: {order.notes}</p>}
-        <footer className="cashier-card-bottom"><span className="cashier-total">{Number(order.total_sar).toFixed(2)} SAR</span>{order.payment_status === "paid" ? <span className="cashier-paid-label">✓ Paid</span> : <button className="admin-primary" disabled={busyId === order.id} onClick={() => void confirmPayment(order)}>{busyId === order.id ? "Confirming…" : "Confirm payment received"}</button>}</footer>
+        {order.notes && <p className="kitchen-note">{tx.note}: {order.notes}</p>}
+        <footer className="cashier-card-bottom"><span className="cashier-total">{Number(order.total_sar).toFixed(2)} SAR</span>{order.payment_status === "paid" ? <span className="cashier-paid-label">✓ {tx.paidLabel}</span> : <button className="admin-primary" disabled={busyId === order.id} onClick={() => void confirmPayment(order)}>{busyId === order.id ? "Confirming…" : "Confirm payment received"}</button>}</footer>
       </article>)}
     </section>}
   </main>;
