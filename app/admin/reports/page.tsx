@@ -135,7 +135,7 @@ export default function SalesReportPage() {
       y+=17;
       section("ORDER SUMMARY");
       table(["Order","Time","Type","Kitchen status","Payment","Total SAR"],
-        orders.map(o=>["#"+o.order_number,new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),o.order_type==="dine_in"?"Dine-in":"Pickup",o.status,o.payment_status,Number(o.total_sar).toFixed(2)]),
+        orders.map(o=>["#"+o.order_number,new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),o.order_type==="dine_in"?(rtl?"داخل المطعم":"Dine-in"):(rtl?"استلام":"Pickup"),o.status,o.payment_status,Number(o.total_sar).toFixed(2)]),
         [20,25,25,37,30,35]);
       section("ITEMS SOLD");
       table(["Product","Quantity","Sales SAR"],
@@ -151,25 +151,25 @@ export default function SalesReportPage() {
     }finally{setDownloading(false);}
   };
 
-  if(!ready)return <main className="admin-shell"><p className="admin-muted">{error||"Checking administrator access…"}</p></main>;
+  if(!ready)return <main className="admin-shell"><p className="admin-muted">{error||(rtl ? "جارٍ التحقق من صلاحيات المسؤول…" : "Checking administrator access…")}</p></main>;
   return <main className={`sales-report-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar no-print"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Sales report · تقرير المبيعات</small></div><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
-    <section className="sales-report-toolbar no-print"><div><p className="admin-kicker">BUSINESS OVERVIEW</p><h1>{rtl ? "تقرير المبيعات اليومي" : "Daily sales report"}</h1><p>Review paid sales, outstanding payments and menu performance.</p></div><div className="sales-report-actions"><label>Report date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><button className="admin-outline" onClick={()=>void load()} disabled={loading}>{rtl ? "تحديث" : "Refresh"}</button><button className="admin-primary" onClick={()=>void downloadPdf()} disabled={loading||downloading}>{downloading?(rtl?"جارٍ إنشاء PDF…":"Generating PDF…"):(rtl?"تحميل PDF":"Download PDF")}</button></div></section>
+    <section className="sales-report-toolbar no-print"><div><p className="admin-kicker">{rtl ? "نظرة عامة على النشاط" : "BUSINESS OVERVIEW"}</p><h1>{rtl ? "تقرير المبيعات اليومي" : "Daily sales report"}</h1><p>{rtl ? "راجع المبيعات المدفوعة والمدفوعات المستحقة وأداء أصناف القائمة." : "Review paid sales, outstanding payments and menu performance."}</p></div><div className="sales-report-actions"><label>{rtl ? "تاريخ التقرير" : "Report date"}<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><button className="admin-outline" onClick={()=>void load()} disabled={loading}>{rtl ? "تحديث" : "Refresh"}</button><button className="admin-primary" onClick={()=>void downloadPdf()} disabled={loading||downloading}>{downloading?(rtl?"جارٍ إنشاء PDF…":"Generating PDF…"):(rtl?"تحميل PDF":"Download PDF")}</button></div></section>
     <section className="sales-report-paper">
       <div className="sales-report-heading"><div><p className="admin-kicker">ASIL AL TAWOOK · أصيل الطاووق</p><h2>{rtl ? "تقرير المبيعات اليومي" : "Daily Sales Report"}</h2><p>{date}</p></div><strong>SAR</strong></div>
       {error&&<p className="cashier-error">{error}</p>}
-      {loading?<p className="kitchen-loading">Preparing report…</p>:<>
+      {loading?<p className="kitchen-loading">{rtl ? "جارٍ إعداد التقرير…" : "Preparing report…"}</p>:<>
         <div className="sales-report-stats">
-          <article><span>Paid sales</span><b>{stats.paidTotal.toFixed(2)} SAR</b><small>{stats.paid} paid orders</small></article>
-          <article><span>Unpaid value</span><b>{stats.unpaidTotal.toFixed(2)} SAR</b><small>{stats.unpaid} unpaid orders</small></article>
-          <article><span>Discounts given</span><b>{stats.discountTotal.toFixed(2)} SAR</b><small>Included in final order totals</small></article>
-          <article><span>Order channels</span><b>{stats.dineIn} / {stats.pickup}</b><small>Dine-in / Pickup</small></article>
+          <article><span>{rtl ? "المبيعات المدفوعة" : "Paid sales"}</span><b>{stats.paidTotal.toFixed(2)} SAR</b><small>{stats.paid} {rtl ? "طلبات مدفوعة" : "paid orders"}</small></article>
+          <article><span>{rtl ? "قيمة غير المدفوع" : "Unpaid value"}</span><b>{stats.unpaidTotal.toFixed(2)} SAR</b><small>{stats.unpaid} {rtl ? "طلبات غير مدفوعة" : "unpaid orders"}</small></article>
+          <article><span>{rtl ? "الخصومات الممنوحة" : "Discounts given"}</span><b>{stats.discountTotal.toFixed(2)} SAR</b><small>{rtl ? "محتسبة ضمن إجمالي الطلبات النهائي" : "Included in final order totals"}</small></article>
+          <article><span>{rtl ? "قنوات الطلب" : "Order channels"}</span><b>{stats.dineIn} / {stats.pickup}</b><small>{rtl ? "داخل المطعم / استلام" : "Dine-in / Pickup"}</small></article>
         </div>
         <h3>{rtl ? "ملخص الطلبات" : "Order summary"}</h3>
-        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>Order</th><th>Time</th><th>Type</th><th>Kitchen status</th><th>Payment</th><th>Total</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>#{o.order_number}</td><td>{new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td><td>{o.order_type==="dine_in"?"Dine-in":"Pickup"}</td><td>{o.status}</td><td>{o.payment_status}</td><td>{Number(o.total_sar).toFixed(2)}</td></tr>)}{!orders.length&&<tr><td colSpan={6}>No orders for this date.</td></tr>}</tbody></table></div>
+        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الطلب" : "Order"}</th><th>{rtl ? "الوقت" : "Time"}</th><th>{rtl ? "النوع" : "Type"}</th><th>{rtl ? "حالة المطبخ" : "Kitchen status"}</th><th>{rtl ? "الدفع" : "Payment"}</th><th>{rtl ? "الإجمالي" : "Total"}</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>#{o.order_number}</td><td>{new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td><td>{o.order_type==="dine_in"?"Dine-in":"Pickup"}</td><td>{o.status}</td><td>{o.payment_status}</td><td>{Number(o.total_sar).toFixed(2)}</td></tr>)}{!orders.length&&<tr><td colSpan={6}>{rtl ? "لا توجد طلبات في هذا التاريخ." : "No orders for this date."}</td></tr>}</tbody></table></div>
         <h3>{rtl ? "الأصناف المباعة" : "Items sold"}</h3>
-        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>Product</th><th>المنتج</th><th>Quantity</th><th>Sales</th></tr></thead><tbody>{stats.items.map((i,index)=><tr key={index}><td>{i.en}</td><td dir="rtl">{i.ar}</td><td>{i.qty}</td><td>{i.total.toFixed(2)} SAR</td></tr>)}{!stats.items.length&&<tr><td colSpan={4}>No items sold.</td></tr>}</tbody></table></div>
-        <footer className="sales-report-footer">Generated from ASIL AL TAWOOK order records · All amounts in Saudi Riyals (SAR).</footer>
+        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الصنف" : "Product"}</th><th>المنتج</th><th>{rtl ? "الكمية" : "Quantity"}</th><th>{rtl ? "المبيعات" : "Sales"}</th></tr></thead><tbody>{stats.items.map((i,index)=><tr key={index}><td>{i.en}</td><td dir="rtl">{i.ar}</td><td>{i.qty}</td><td>{i.total.toFixed(2)} SAR</td></tr>)}{!stats.items.length&&<tr><td colSpan={4}>{rtl ? "لم يتم بيع أصناف." : "No items sold."}</td></tr>}</tbody></table></div>
+        <footer className="sales-report-footer">{rtl ? "تم إنشاء التقرير من سجلات طلبات أصيل الطاووق · جميع المبالغ بالريال السعودي (SAR)." : "Generated from ASIL AL TAWOOK order records · All amounts in Saudi Riyals (SAR)."}</footer>
       </>}
     </section>
   </main>;
