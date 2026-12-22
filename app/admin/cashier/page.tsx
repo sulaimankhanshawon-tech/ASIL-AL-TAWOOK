@@ -10,7 +10,7 @@ type Order = {
   table_number: string | null; customer_name: string | null; customer_phone: string;
   notes: string; status: string; payment_status: string; total_sar: number; created_at: string;
 };
-type OrderItem = { id: string; order_id: string; item_name_en: string; item_name_ar: string; quantity: number; line_total_sar: number };
+type OrderItem = { id: string; order_id: string; item_name_en: string; item_name_ar: string; quantity: number; line_total_sar: number; original_unit_price_sar: number; discount_percent: number; discount_sar: number };
 type CashierOrder = Order & { items: OrderItem[] };
 type Filter = "all" | "unpaid" | "paid";
 
@@ -29,7 +29,7 @@ export default function CashierPage() {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
     const [orderResult, itemResult] = await Promise.all([
       supabase.from("restaurant_orders").select("id,order_number,order_type,table_number,customer_name,customer_phone,notes,status,payment_status,total_sar,created_at").neq("status", "cancelled").order("created_at", { ascending: false }).limit(100),
-      supabase.from("restaurant_order_items").select("id,order_id,item_name_en,item_name_ar,quantity,line_total_sar")
+      supabase.from("restaurant_order_items").select("id,order_id,item_name_en,item_name_ar,quantity,line_total_sar,original_unit_price_sar,discount_percent,discount_sar")
     ]);
     if (orderResult.error || itemResult.error) {
       setError(orderResult.error?.message || itemResult.error?.message || "Could not load cashier orders.");
@@ -111,7 +111,7 @@ export default function CashierPage() {
         <header className="cashier-card-top"><div><div className="cashier-order-num">#{order.order_number}</div><div className="cashier-meta">{order.order_type === "dine_in" ? `Dine in · Table ${order.table_number || "—"}` : "Pickup"}</div></div><time className="cashier-time">{new Date(order.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time></header>
         <div className="cashier-tags"><span className={`cashier-tag ${order.payment_status}`}>{order.payment_status === "paid" ? "Payment confirmed" : "Payment due"}</span><span className="cashier-tag">Kitchen: {order.status}</span></div>
         <p className="cashier-customer">{order.customer_name || "Customer"}</p><p className="cashier-phone">{order.customer_phone}</p>
-        <div className="cashier-items">{order.items.map(item => <div className="cashier-item" key={item.id}><span>{item.quantity} × {item.item_name_en} <small dir="rtl">{item.item_name_ar}</small></span><b>{Number(item.line_total_sar).toFixed(2)} SAR</b></div>)}</div>
+        <div className="cashier-items">{order.items.map(item => <div className="cashier-item" key={item.id}><span>{item.quantity} × {item.item_name_en} <small dir="rtl">{item.item_name_ar}</small></span><b>{Number(item.discount_percent)>0 ? <><s>{(Number(item.original_unit_price_sar)*Number(item.quantity)).toFixed(2)}</s> {Number(item.line_total_sar).toFixed(2)}</> : Number(item.line_total_sar).toFixed(2)} SAR</b></div>)}</div>
         {order.notes && <p className="kitchen-note">Note: {order.notes}</p>}
         <footer className="cashier-card-bottom"><span className="cashier-total">{Number(order.total_sar).toFixed(2)} SAR</span>{order.payment_status === "paid" ? <span className="cashier-paid-label">✓ Paid</span> : <button className="admin-primary" disabled={busyId === order.id} onClick={() => void confirmPayment(order)}>{busyId === order.id ? "Confirming…" : "Confirm payment received"}</button>}</footer>
       </article>)}
