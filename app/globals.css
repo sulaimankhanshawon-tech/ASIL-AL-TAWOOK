@@ -474,3 +474,25 @@ footer{background:var(--forest);color:var(--cream)}
 .menu-offer-copy button{border:0;background:transparent;padding:0;color:#987448;font-size:10px;font-weight:700;cursor:pointer}
 .menu-item-offer{background:#17452F;color:#f4f0e6;padding:8px 11px;font-size:10px;font-weight:700;letter-spacing:.2px}
 @media(max-width:600px){.menu-offers{padding:25px 4% 8px}.menu-offers-heading h2{font-size:25px}.menu-offers-grid{grid-template-columns:1fr}.menu-offer-card{grid-template-columns:92px minmax(0,1fr);min-height:125px}.menu-offer-card>img{width:92px;min-height:125px}}
+
+
+/* Live percentage discount presentation */
+.menu-card-bottom strong s,
+.cart-line small s,
+.cashier-item s {
+  color: #8b8b80;
+  font-size: .88em;
+  font-weight: 500;
+  margin-inline-end: .35rem;
+}
+.menu-card-bottom strong b {
+  color: #17452f;
+  font-weight: 800;
+}
+.cart-discount-savings {
+  color: #17452f;
+  font-size: .9rem;
+  font-weight: 700;
+  text-align: end;
+  margin: -.35rem 0 .8rem;
+}
