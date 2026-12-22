@@ -127,7 +127,8 @@ export default function SalesReportPage() {
       y+=19;
       line("DINE-IN ORDERS",String(stats.dineIn),margin,y);
       line("PICKUP ORDERS",String(stats.pickup),margin+col,y);
-      line("REFUNDED ORDERS",String(stats.refunded),margin+col*2,y);\n      line("DISCOUNTS GIVEN",stats.discountTotal.toFixed(2)+" SAR",margin+col*3,y);
+      line("REFUNDED ORDERS",String(stats.refunded),margin+col*2,y);
+      line("DISCOUNTS GIVEN",stats.discountTotal.toFixed(2)+" SAR",margin+col*3,y);
       y+=17;
       section("ORDER SUMMARY");
       table(["Order","Time","Type","Kitchen status","Payment","Total SAR"],
