@@ -19,7 +19,7 @@ export default function AdminNotificationsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
-  const [pushStatus, setPushStatus] = useState("");
+  const [pushStatus, setPushStatus] = useState("");\n  const [rtl, setRtl] = useState(false);\n  useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);\n  const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
@@ -97,13 +97,13 @@ export default function AdminNotificationsPage() {
   }
 
   const unread = notices.filter(n => !n.read_at).length;
-  return <main className="staff-notifications-page">
-    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant control · مركز التحكم</small></div><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
+  return <main className="staff-notifications-page"  dir={rtl ? "rtl" : "ltr"}>
+    <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>Restaurant control · مركز التحكم</small></div><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl ? "English" : "العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Admin dashboard</a></header>
     <section className="staff-notifications-toolbar">
-      <div><p className="admin-kicker">LIVE RESTAURANT ACTIVITY</p><h1>Notifications</h1><p>New customer orders appear here automatically.</p></div>
-      <div className="staff-notification-actions"><button className="admin-outline" onClick={() => void load()}>Refresh</button><button className="admin-primary" disabled={unread === 0 || busyId === "all"} onClick={() => void markAllRead()}>{busyId === "all" ? "Updating…" : "Mark all as read"}</button></div>
+      <div><p className="admin-kicker">LIVE RESTAURANT ACTIVITY</p><h1>{rtl ? "الإشعارات" : "Notifications"}</h1><p>New customer orders appear here automatically.</p></div>
+      <div className="staff-notification-actions"><button className="admin-outline" onClick={() => void load()}>{rtl ? "تحديث" : "Refresh"}</button><button className="admin-primary" disabled={unread === 0 || busyId === "all"} onClick={() => void markAllRead()}>{busyId === "all" ? (rtl ? "جارٍ التحديث…" : "Updating…") : (rtl ? "تحديد الكل كمقروء" : "Mark all as read")}</button></div>
     </section>
-    <section className="staff-notification-summary"><div><span>Unread notifications</span><b>{unread}</b></div><div><span>Total loaded</span><b>{notices.length}</b></div><div className="staff-browser-setting"><span>Phone / browser alerts</span><b>{permission === "granted" ? "Enabled" : permission === "denied" ? "Blocked in browser settings" : permission === "unsupported" ? "Not supported" : "Not enabled"}</b>{(permission === "default") && <button className="admin-outline" onClick={() => void enableBrowserNotifications()}>Enable phone push</button>}</div></section>
+    <section className="staff-notification-summary"><div><span>Unread notifications</span><b>{unread}</b></div><div><span>Total loaded</span><b>{notices.length}</b></div><div className="staff-browser-setting"><span>Phone / browser alerts</span><b>{permission === "granted" ? "Enabled" : permission === "denied" ? "Blocked in browser settings" : permission === "unsupported" ? "Not supported" : "Not enabled"}</b>{(permission === "default") && <button className="admin-outline" onClick={() => void enableBrowserNotifications()}>{rtl ? "تفعيل إشعارات الهاتف" : "Enable phone push"}</button>}</div></section>
     {error && <p className="staff-notification-error">{error}</p>}
     {pushStatus && <p className="staff-notification-error">{pushStatus}</p>}
     <section className="staff-notification-list">
