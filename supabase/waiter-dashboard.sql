@@ -187,7 +187,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   update public.restaurant_orders
   set bill_requested_at = coalesce(bill_requested_at, now())
@@ -198,7 +198,7 @@ begin
   if not found then raise exception 'This order cannot request a bill'; end if;
   return true;
 end;
-$;
+$$;
 
 create or replace function public.waiter_mark_order_served(p_order_id uuid)
 returns boolean
