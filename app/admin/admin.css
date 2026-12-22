@@ -282,9 +282,10 @@
 .waiter-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#77796d}
 .waiter-legend span{display:flex;align-items:center;gap:5px}.waiter-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;background:#aab6a3}
 .waiter-legend i.occupied{background:#d1a36c}.waiter-legend i.ready{background:#267047}
-.waiter-table-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
-.waiter-table-tile{min-width:0;min-height:78px;border:1px solid #d9dfd2;background:#fffdf8;color:#17452F;display:grid;place-content:center;gap:4px;text-align:center;cursor:pointer}
-.waiter-table-tile b{font:500 23px 'Playfair Display',serif}.waiter-table-tile span{font-size:9px}.waiter-table-tile small{font-size:8px;color:#817c70}
+.waiter-table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.waiter-table-tile{min-width:0;min-height:132px;border:2px solid #d9dfd2;border-radius:12px;background:#fffdf8;color:#17452F;display:grid;place-content:center;gap:8px;text-align:center;cursor:pointer;box-shadow:0 5px 14px rgba(23,69,47,.07);transition:transform .15s ease,box-shadow .15s ease}
+.waiter-table-tile:active{transform:scale(.98)}
+.waiter-table-tile b{font:600 36px 'Playfair Display',serif}.waiter-table-tile span{font-size:12px;font-weight:700}.waiter-table-tile small{font-size:10px;color:#817c70}
 .waiter-table-tile.is-occupied{background:#f7ecdc;border-color:#d1a36c}.waiter-table-tile.is-ready{background:#e4efe3;border-color:#267047}
 .waiter-workspace{padding:0 5% 25px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:15px;align-items:start}
 .waiter-order-builder,.waiter-cart-panel{background:#fffdf8;border:1px solid #e2ddcf;padding:18px;min-width:0}
