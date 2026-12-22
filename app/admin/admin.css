@@ -267,3 +267,54 @@
 .admin-dashboard.admin-rtl .admin-main .admin-workspace{direction:rtl}
 .admin-dashboard.admin-rtl .admin-alert{border-left:0;border-right:3px solid #A66F45}
 @media(max-width:760px){.admin-dashboard.admin-rtl .admin-sidebar-bottom{right:auto;left:12px}.admin-dashboard.admin-rtl .admin-mainbar{direction:rtl}.admin-dashboard.admin-rtl .admin-mainbar-right{direction:rtl}}
+
+
+/* Public QR waiter dashboard */
+.waiter-page{min-height:100vh;background:#f4f0e6;color:#17452F;font-family:'DM Sans',sans-serif;padding-bottom:55px}
+.waiter-topbar{gap:12px}.waiter-topbar .admin-language-toggle{margin-left:0}
+.waiter-hero{padding:30px 5% 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.waiter-hero h1{font:500 38px 'Playfair Display',serif;margin:4px 0}
+.waiter-hero p:not(.admin-kicker){font-size:12px;color:#77796d;margin:0}
+.waiter-alert{margin:0 5% 16px;padding:12px 14px;background:#fffdf8;border-left:3px solid #A66F45;font-size:12px}
+.waiter-table-section,.waiter-active-section{padding:0 5% 22px}
+.waiter-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.waiter-section-head h2,.waiter-cart-panel h2{font:500 23px 'Playfair Display',serif;margin:0}
+.waiter-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#77796d}
+.waiter-legend span{display:flex;align-items:center;gap:5px}.waiter-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;background:#aab6a3}
+.waiter-legend i.occupied{background:#d1a36c}.waiter-legend i.ready{background:#267047}
+.waiter-table-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.waiter-table-tile{min-width:0;min-height:78px;border:1px solid #d9dfd2;background:#fffdf8;color:#17452F;display:grid;place-content:center;gap:4px;text-align:center;cursor:pointer}
+.waiter-table-tile b{font:500 23px 'Playfair Display',serif}.waiter-table-tile span{font-size:9px}.waiter-table-tile small{font-size:8px;color:#817c70}
+.waiter-table-tile.is-occupied{background:#f7ecdc;border-color:#d1a36c}.waiter-table-tile.is-ready{background:#e4efe3;border-color:#267047}
+.waiter-workspace{padding:0 5% 25px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:15px;align-items:start}
+.waiter-order-builder,.waiter-cart-panel{background:#fffdf8;border:1px solid #e2ddcf;padding:18px;min-width:0}
+.waiter-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.waiter-fields label{display:grid;gap:6px;font-size:10px;color:#77796d}
+.waiter-fields label:first-child{max-width:150px}
+.waiter-fields input,.waiter-fields select{min-width:0;width:100%;padding:10px;border:1px solid #d6d0c2;background:#fff;color:#17452F;font:12px 'DM Sans',sans-serif}
+.waiter-order-builder h3{font:500 18px 'Playfair Display',serif;margin:18px 0 10px}
+.waiter-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.waiter-menu-item{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid #eee8dc;padding:8px;min-width:0}
+.waiter-menu-item img,.waiter-menu-placeholder{width:54px;height:54px;object-fit:cover;background:#e9eee5;display:grid;place-items:center;color:#17452F;font:22px 'Playfair Display',serif}
+.waiter-menu-item>div:nth-child(2){display:grid;gap:4px;min-width:0}.waiter-menu-item b{font-size:10px;line-height:1.35}.waiter-menu-item small{font-size:9px;color:#A66F45}
+.waiter-menu-item .admin-primary{padding:8px 9px;font-size:9px}
+.waiter-cart-panel{position:sticky;top:12px}
+.waiter-empty{padding:18px;text-align:center;color:#817c70;font-size:11px;background:#f8f6ef}
+.waiter-cart-line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #eee8dc}
+.waiter-cart-line>div:first-child{display:grid;gap:4px;min-width:0}.waiter-cart-line b{font-size:11px}.waiter-cart-line small{font-size:10px;color:#817c70}
+.waiter-qty{display:flex;align-items:center;gap:8px}.waiter-qty button{width:27px;height:27px;border:1px solid #d6d0c2;background:#f4f0e6;color:#17452F}
+.waiter-cart-total{display:flex;justify-content:space-between;gap:8px;padding:15px 0;font-size:12px;border-top:1px solid #e2ddcf;margin-top:12px}
+.waiter-submit{width:100%}
+.waiter-active-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.waiter-order-card{background:#fffdf8;border:1px solid #e2ddcf;padding:14px;min-width:0}
+.waiter-order-card.is-ready{border-color:#267047;background:#f7fbf5}
+.waiter-order-card header,.waiter-order-card footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.waiter-order-card header>div{display:grid;gap:4px}.waiter-order-card header b{font:500 22px 'Playfair Display',serif}.waiter-order-card header strong{font-size:11px}
+.waiter-status{font-size:9px;padding:5px 7px;background:#f4f0e6}.waiter-status.status-ready{background:#e4efe3;color:#267047}
+.waiter-customer{font-size:10px;color:#817c70}.waiter-order-items{border-top:1px solid #eee8dc;border-bottom:1px solid #eee8dc;padding:8px 0;margin:8px 0;display:grid;gap:6px}
+.waiter-order-items>div{display:flex;justify-content:space-between;gap:8px;font-size:10px}.waiter-order-note{font-size:10px;color:#98612f}
+.waiter-order-card footer{font-size:11px}.waiter-order-card footer span{font-size:9px;color:#817c70}
+.waiter-order-actions{display:flex;gap:7px;margin-top:12px}.waiter-order-actions button{flex:1;font-size:9px;padding:9px}
+.waiter-page.admin-rtl .waiter-alert{border-left:0;border-right:3px solid #A66F45}
+@media(max-width:1000px){.waiter-table-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.waiter-active-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.waiter-hero{padding:22px 3%;align-items:flex-start}.waiter-hero h1{font-size:31px}.waiter-table-section,.waiter-active-section{padding-left:3%;padding-right:3%}.waiter-workspace{padding-left:3%;padding-right:3%;grid-template-columns:1fr}.waiter-cart-panel{position:static;grid-row:1}.waiter-menu-grid{grid-template-columns:1fr}.waiter-active-grid{grid-template-columns:1fr}.waiter-fields{grid-template-columns:1fr}.waiter-fields label:first-child{max-width:none}.waiter-topbar{padding:0 3%;height:auto;min-height:70px;flex-wrap:wrap}.waiter-topbar>div{flex:1;min-width:130px}.waiter-topbar .admin-link-button{font-size:9px;padding:8px}}
