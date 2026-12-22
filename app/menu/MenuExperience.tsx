@@ -11,12 +11,14 @@ type MenuItem = {
   image_url: string | null; sort_order: number;
 };
 type CartLine = { item: MenuItem; quantity: number };
+type MenuOffer = { id:string; menu_item_id:string|null; title_en:string; title_ar:string; description_en:string; description_ar:string; discount_label:string; image_url:string|null; starts_at:string; ends_at:string|null };
 
 export default function MenuExperience() {
   const [locale, setLocale] = useState<"en" | "ar">("en");
   const [categories, setCategories] = useState<Category[]>([]);
   const [restaurantBrand, setRestaurantBrand] = useState<{nameEn:string;nameAr:string;logoUrl:string|null}>({nameEn:"ASIL AL TAWOOK",nameAr:"أصيل الطاووق",logoUrl:null});
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [offers, setOffers] = useState<MenuOffer[]>([]);
   const [category, setCategory] = useState("all");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -49,10 +51,12 @@ export default function MenuExperience() {
     Promise.all([
       supabase.from("menu_categories").select("id,name_en,name_ar,sort_order").eq("is_active",true).order("sort_order"),
       supabase.from("menu_items").select("id,category_id,name_en,name_ar,description_en,description_ar,price_sar,image_url,sort_order").eq("is_available",true).order("sort_order"),
-      supabase.from("restaurant_branding").select("restaurant_name_en,restaurant_name_ar,logo_url").eq("id",true).maybeSingle()
-    ]).then(([cats, menu, branding]) => {
+      supabase.from("restaurant_branding").select("restaurant_name_en,restaurant_name_ar,logo_url").eq("id",true).maybeSingle(),
+      supabase.from("restaurant_marketing_offers").select("id,menu_item_id,title_en,title_ar,description_en,description_ar,discount_label,image_url,starts_at,ends_at").eq("is_published",true).lte("starts_at",new Date().toISOString()).order("starts_at",{ascending:false})
+    ]).then(([cats, menu, branding, activeOffers]) => {
       if (cats.error || menu.error) setError("load");
       else { setCategories(cats.data || []); setItems(menu.data || []); }
+      if (activeOffers.data) setOffers((activeOffers.data as MenuOffer[]).filter(offer=>!offer.ends_at || new Date(offer.ends_at)>new Date()));
       if (branding.data) setRestaurantBrand({nameEn:branding.data.restaurant_name_en || "ASIL AL TAWOOK",nameAr:branding.data.restaurant_name_ar || "أصيل الطاووق",logoUrl:branding.data.logo_url || null});
       setLoading(false);
     });
@@ -90,9 +94,13 @@ export default function MenuExperience() {
       <button className="cart-trigger" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/>{t.cart}<i>{cart.reduce((s,l)=>s+l.quantity,0)}</i></button>
     </header>
     <section className="menu-intro"><span>FRESH FROM THE GRILL</span><h1>{t.menu}</h1><p>{t.subtitle}</p></section>
+    {offers.length>0 && <section className="menu-offers" aria-label={rtl?"العروض الحالية":"Current offers"}><div className="menu-offers-heading"><span>{rtl?"عروض خاصة":"SPECIAL OFFERS"}</span><h2>{rtl?"عروضنا الحالية":"Today’s offers"}</h2></div><div className="menu-offers-grid">{offers.map(offer=><article className="menu-offer-card" key={offer.id}>
+      {offer.image_url && <img src={offer.image_url} alt={rtl?offer.title_ar:offer.title_en}/>}
+      <div className="menu-offer-copy">{offer.discount_label && <b className="menu-offer-discount">{offer.discount_label}</b>}<h3>{rtl?offer.title_ar:offer.title_en}</h3><p>{rtl?offer.description_ar:offer.description_en}</p><button onClick={()=>{const target=offer.menu_item_id?document.getElementById("menu-item-"+offer.menu_item_id):document.querySelector(".category-tabs");target?.scrollIntoView({behavior:"smooth",block:"center"});}}>{offer.menu_item_id?(rtl?"عرض الصنف":"View item"):(rtl?"استكشف القائمة":"Explore menu")} <span>↗</span></button></div>
+    </article>)}</div></section> }
     {loading ? <p className="menu-message">{t.loading}</p> : error==="missing-env" || error==="load" ? <p className="menu-message">{t.unavailable}</p> :
       <><nav className="category-tabs"><button className={category==="all"?"active":""} onClick={()=>setCategory("all")}>{t.all}</button>{categories.map(c=><button key={c.id} className={category===c.id?"active":""} onClick={()=>setCategory(c.id)}>{rtl?c.name_ar:c.name_en}</button>)}</nav>
-      {items.length===0 ? <p className="menu-message">{t.noItems}</p> : <section className="menu-grid">{visibleItems.map(item=><article className="menu-card" key={item.id}>
+      {items.length===0 ? <p className="menu-message">{t.noItems}</p> : <section className="menu-grid">{visibleItems.map(item=><article className="menu-card" id={"menu-item-"+item.id} key={item.id}>{offers.filter(offer=>offer.menu_item_id===item.id).map(offer=><div className="menu-item-offer" key={offer.id}>{offer.discount_label || (rtl?"عرض خاص":"SPECIAL OFFER")} · {rtl?offer.title_ar:offer.title_en}</div>)}
         {item.image_url ? <img src={item.image_url} alt={rtl?item.name_ar:item.name_en}/> : <div className="menu-image-placeholder">A.</div>}
         <div className="menu-card-body"><h2>{rtl?item.name_ar:item.name_en}</h2><p>{rtl?item.description_ar:item.description_en}</p><div className="menu-card-bottom"><strong>{Number(item.price_sar).toFixed(2)} {t.currency}</strong><button onClick={()=>add(item)}><Plus size={15}/>{t.add}</button></div></div>
       </article>)}</section>}</>}
