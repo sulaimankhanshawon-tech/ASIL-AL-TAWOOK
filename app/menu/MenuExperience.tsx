@@ -10,7 +10,10 @@ type MenuItem = {
   description_en: string; description_ar: string; price_sar: number;
   image_url: string | null; sort_order: number;
 };
-type ExtraOption = {id:string;group_id:string;name_en:string;name_ar:string;price_sar:number;is_active:boolean;sort_order:number};\ntype ExtraGroup = {id:string;title_en:string;title_ar:string;scope:"whole_menu"|"menu_item";menu_item_id:string|null;selection_mode:"single"|"multiple";min_select:number;max_select:number;is_active:boolean;sort_order:number;options:ExtraOption[]};\ntype SelectedExtra = {option_id:string;group_id:string;group_en:string;group_ar:string;name_en:string;name_ar:string;price_sar:number;quantity:number};\ntype CartLine = { item: MenuItem; quantity: number; extras: SelectedExtra[]; key:string };
+type ExtraOption = {id:string;group_id:string;name_en:string;name_ar:string;price_sar:number;is_active:boolean;sort_order:number};
+type ExtraGroup = {id:string;title_en:string;title_ar:string;scope:"whole_menu"|"menu_item";menu_item_id:string|null;selection_mode:"single"|"multiple";min_select:number;max_select:number;is_active:boolean;sort_order:number;options:ExtraOption[]};
+type SelectedExtra = {option_id:string;group_id:string;group_en:string;group_ar:string;name_en:string;name_ar:string;price_sar:number;quantity:number};
+type CartLine = { item: MenuItem; quantity: number; extras: SelectedExtra[]; key:string };
 type MenuOffer = { id:string; menu_item_id:string|null; discount_scope:"announcement"|"menu_item"|"whole_menu"; discount_percent:number; title_en:string; title_ar:string; description_en:string; description_ar:string; discount_label:string; image_url:string|null; starts_at:string; ends_at:string|null };
 
 export default function MenuExperience() {
@@ -18,7 +21,9 @@ export default function MenuExperience() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [restaurantBrand, setRestaurantBrand] = useState<{nameEn:string;nameAr:string;logoUrl:string|null;reviewUrl:string}>({nameEn:"ASIL AL TAWOOK",nameAr:"أصيل الطاووق",logoUrl:null,reviewUrl:"https://maps.app.goo.gl/XCGkHxkyYXeAD3Fe6"});
   const [items, setItems] = useState<MenuItem[]>([]);
-  const [offers, setOffers] = useState<MenuOffer[]>([]);\n  const [extraGroups, setExtraGroups] = useState<ExtraGroup[]>([]);\n  const [selectedExtraIds, setSelectedExtraIds] = useState<Record<string,string[]>>({});
+  const [offers, setOffers] = useState<MenuOffer[]>([]);
+  const [extraGroups, setExtraGroups] = useState<ExtraGroup[]>([]);
+  const [selectedExtraIds, setSelectedExtraIds] = useState<Record<string,string[]>>({});
   const [category, setCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
@@ -60,7 +65,9 @@ export default function MenuExperience() {
   const total = useMemo(() => cart.reduce((sum,line) => sum + (priceFor(line.item)+extrasPrice(line.extras)) * line.quantity, 0), [cart, offers, whatsappOffers]);
   const originalTotal = useMemo(() => cart.reduce((sum,line) => sum + (Number(line.item.price_sar)+extrasPrice(line.extras)) * line.quantity, 0), [cart]);
   const visibleItems = (category === "all" ? items : items.filter(i => i.category_id === category)).filter(item => { const q=searchQuery.trim().toLocaleLowerCase(); return !q || [item.name_en,item.name_ar,item.description_en,item.description_ar].some(value=>(value||"").toLocaleLowerCase().includes(q)); });
-  const cartCount = cart.reduce((sum,line)=>sum+line.quantity,0);\n  const extraGroupsFor = (item:MenuItem) => extraGroups.filter(g=>g.is_active && (g.scope==="whole_menu" || g.menu_item_id===item.id));\n  const extrasPrice = (extras:SelectedExtra[]) => extras.reduce((sum,x)=>sum+Number(x.price_sar)*x.quantity,0);
+  const cartCount = cart.reduce((sum,line)=>sum+line.quantity,0);
+  const extraGroupsFor = (item:MenuItem) => extraGroups.filter(g=>g.is_active && (g.scope==="whole_menu" || g.menu_item_id===item.id));
+  const extrasPrice = (extras:SelectedExtra[]) => extras.reduce((sum,x)=>sum+Number(x.price_sar)*x.quantity,0);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -74,24 +81,33 @@ export default function MenuExperience() {
       supabase.from("menu_categories").select("id,name_en,name_ar,sort_order").eq("is_active",true).order("sort_order"),
       supabase.from("menu_items").select("id,category_id,name_en,name_ar,description_en,description_ar,price_sar,image_url,sort_order").eq("is_available",true).order("sort_order"),
       supabase.from("restaurant_branding").select("restaurant_name_en,restaurant_name_ar,logo_url,maps_url,review_url").eq("id",true).maybeSingle(),
-      supabase.from("restaurant_marketing_offers").select("id,menu_item_id,discount_scope,discount_percent,title_en,title_ar,description_en,description_ar,discount_label,image_url,starts_at,ends_at").eq("is_published",true).lte("starts_at",new Date().toISOString()).order("starts_at",{ascending:false})
-    ]).then(([cats, menu, branding, activeOffers]) => {
+      supabase.from("restaurant_marketing_offers").select("id,menu_item_id,discount_scope,discount_percent,title_en,title_ar,description_en,description_ar,discount_label,image_url,starts_at,ends_at").eq("is_published",true).lte("starts_at",new Date().toISOString()).order("starts_at",{ascending:false}),
+      supabase.from("restaurant_extra_groups").select("id,title_en,title_ar,scope,menu_item_id,selection_mode,min_select,max_select,is_active,sort_order,restaurant_extra_options(id,group_id,name_en,name_ar,price_sar,is_active,sort_order)").eq("is_active",true).order("sort_order")
+    ]).then(([cats, menu, branding, activeOffers, extrasResult]) => {
       if (cats.error || menu.error) setError("load");
       else { setCategories(cats.data || []); setItems(menu.data || []); }
-      if (activeOffers.data) setOffers((activeOffers.data as MenuOffer[]).filter(offer=>!offer.ends_at || new Date(offer.ends_at)>new Date()));\n      if (extrasResult.data) setExtraGroups((extrasResult.data as unknown as (ExtraGroup & {restaurant_extra_options:ExtraOption[]})[]).map(g=>({...g,options:(g.restaurant_extra_options||[]).filter(o=>o.is_active)})));
+      if (activeOffers.data) setOffers((activeOffers.data as MenuOffer[]).filter(offer=>!offer.ends_at || new Date(offer.ends_at)>new Date()));
+      if (extrasResult.data) setExtraGroups((extrasResult.data as unknown as (ExtraGroup & {restaurant_extra_options:ExtraOption[]})[]).map(g=>({...g,options:(g.restaurant_extra_options||[]).filter(o=>o.is_active)})));
+      if (extrasResult.data) setExtraGroups((extrasResult.data as unknown as (ExtraGroup & {restaurant_extra_options:ExtraOption[]})[]).map(g=>({...g,options:(g.restaurant_extra_options||[]).filter(o=>o.is_active)})));
       if (branding.data) setRestaurantBrand({nameEn:branding.data.restaurant_name_en || "ASIL AL TAWOOK",nameAr:branding.data.restaurant_name_ar || "أصيل الطاووق",logoUrl:branding.data.logo_url || null,reviewUrl:branding.data.review_url || branding.data.maps_url || "https://maps.app.goo.gl/XCGkHxkyYXeAD3Fe6"});
       setLoading(false);
     });
   }, []);
 
-  function add(item: MenuItem) {
-    setCart(current => {
-      const found = current.find(line => line.item.id === item.id);
-      return found ? current.map(line => line.item.id === item.id ? {...line,quantity:line.quantity+1} : line) : [...current,{item,quantity:1}];
-    });
+  function openItem(item:MenuItem) {
+    const defaults:Record<string,string[]>={};
+    extraGroupsFor(item).forEach(g=>{if(g.min_select>0)defaults[g.id]=g.options.slice(0,g.min_select).map(o=>o.id);});
+    setSelectedExtraIds(defaults);setSelectedItem(item);setError("");
   }
-  function change(id:string, delta:number) {
-    setCart(current => current.map(line => line.item.id === id ? {...line,quantity:line.quantity+delta} : line).filter(line => line.quantity > 0));
+  function add(item: MenuItem) {
+    const extras:SelectedExtra[]=extraGroupsFor(item).flatMap(g=>(selectedExtraIds[g.id]||[]).map(id=>{const o=g.options.find(x=>x.id===id)!;return {option_id:o.id,group_id:g.id,group_en:g.title_en,group_ar:g.title_ar,name_en:o.name_en,name_ar:o.name_ar,price_sar:Number(o.price_sar),quantity:1};}));
+    for(const g of extraGroupsFor(item)){const count=(selectedExtraIds[g.id]||[]).length;if(count<g.min_select||count>g.max_select){setError("extras");return;}}
+    const key=item.id+":"+extras.map(x=>x.option_id).sort().join(",");
+    setCart(current=>{const found=current.find(line=>line.key===key);return found?current.map(line=>line.key===key?{...line,quantity:line.quantity+1}:line):[...current,{item,quantity:1,extras,key}];});
+    setError("");
+  }
+  function change(key:string, delta:number) {
+    setCart(current => current.map(line => line.key === key ? {...line,quantity:line.quantity+delta} : line).filter(line => line.quantity > 0));
   }
   async function submitOrder() {
     if (!supabase || phone.replace(/\D/g,"").length < 9 || (orderType === "dine_in" && !tableNumber.trim())) { setError("validation"); return; }
