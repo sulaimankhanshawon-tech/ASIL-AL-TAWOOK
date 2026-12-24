@@ -10,7 +10,7 @@ type Customer = { phone_digits:string; phone_display:string; customer_name:strin
 type Offer = { id:string; title_en:string; title_ar:string; discount_label:string; discount_percent:number; discount_scope:string; is_published:boolean; starts_at:string; ends_at:string|null };
 type Campaign = { id:string; name:string; message_en:string; message_ar:string; status:string; recipient_count:number; created_at:string; offer_id:string|null };
 type Recipient = { id:string; phone_digits:string; phone_display:string; customer_name:string|null; status:string };
-function waNumber(value:string) { let d=String(value||"").replace(/\\D/g,""); if(d.startsWith("00")) d=d.slice(2); if(d.startsWith("0")&&d.length===10)d="966"+d.slice(1); else if(d.startsWith("5")&&d.length===9)d="966"+d; return d; }
+function waNumber(value:string) { let d=String(value||"").replace(/\D/g,""); if(d.startsWith("00")) d=d.slice(2); if(d.startsWith("0")&&d.length===10)d="966"+d.slice(1); else if(d.startsWith("5")&&d.length===9)d="966"+d; return d; }
 
 export default function WhatsAppCampaignCentre() {
  const router=useRouter();
@@ -40,7 +40,7 @@ export default function WhatsAppCampaignCentre() {
  },[router,load]);
  const activeOffers=useMemo(()=>offers.filter(o=>new Date(o.starts_at)<=new Date()&&(!o.ends_at||new Date(o.ends_at)>=new Date())),[offers]);
  const chosen=useMemo(()=>customers.filter(c=>selected.includes(c.phone_digits)),[customers,selected]);
- const preview=(message:string)=>message.replace(/\\{offer\\}/g,activeOffers.find(o=>o.id===offerId)?.title_en||"").replace(/\\{discount\\}/g,activeOffers.find(o=>o.id===offerId)?.discount_label||"");
+ const preview=(message:string)=>message.replace(/\{offer\}/g,activeOffers.find(o=>o.id===offerId)?.title_en||"").replace(/\{discount\}/g,activeOffers.find(o=>o.id===offerId)?.discount_label||"");
  async function saveCampaign(e:FormEvent){e.preventDefault();if(!supabase)return;if(!name.trim()||!en.trim()||!ar.trim()){setError("Enter campaign name and both English and Arabic messages.");return;}if(!chosen.length){setError("Select at least one opted-in customer.");return;}
   setBusy(true);setError("");setNotice("");
   const {data:{user}}=await supabase.auth.getUser();
@@ -52,7 +52,7 @@ export default function WhatsAppCampaignCentre() {
   setBusy(false);setNotice("Campaign saved. No WhatsApp messages have been sent.");setActiveCampaign(campaign.id);setName("");setEn("");setAr("");await load();await loadRecipients(campaign.id);
  }
  async function loadRecipients(id:string){if(!supabase)return;const {data,error:e}=await supabase.from("whatsapp_marketing_campaign_recipients").select("*").eq("campaign_id",id).order("created_at");if(e)setError(e.message);else setRecipients((data||[]) as Recipient[]);setActiveCampaign(id);}
- async function openChat(r:Recipient){if(!supabase)return;const msg=rtl?ar:en;const rendered=preview(msg);const url="https://wa.me/"+waNumber(r.phone_digits)+"?text="+encodeURIComponent(rendered);window.open(url,"_blank","noopener,noreferrer");await supabase.from("whatsapp_marketing_campaign_recipients").update({status:"opened",opened_at:new Date().toISOString()}).eq("id",r.id);await loadRecipients(activeCampaign||"");}
+ async function openChat(r:Recipient){if(!supabase)return;const {data:consent,error:consentError}=await supabase.from("customer_marketing_contacts").select("whatsapp_marketing_opt_in").eq("phone_digits",r.phone_digits).maybeSingle();if(consentError){setError(consentError.message);return;}if(!consent?.whatsapp_marketing_opt_in){await supabase.from("whatsapp_marketing_campaign_recipients").update({status:"excluded"}).eq("id",r.id);setNotice("This customer has withdrawn WhatsApp marketing consent and was excluded.");await loadRecipients(activeCampaign||"");return;}const msg=rtl?ar:en;const rendered=preview(msg);const url="https://wa.me/"+waNumber(r.phone_digits)+"?text="+encodeURIComponent(rendered);window.open(url,"_blank","noopener,noreferrer");await supabase.from("whatsapp_marketing_campaign_recipients").update({status:"opened",opened_at:new Date().toISOString()}).eq("id",r.id);await loadRecipients(activeCampaign||"");}
  async function updateStatus(r:Recipient,status:"sent"|"failed"){if(!supabase)return;const {error:e}=await supabase.from("whatsapp_marketing_campaign_recipients").update({status,sent_at:status==="sent"?new Date().toISOString():null}).eq("id",r.id);if(e)setError(e.message);else await loadRecipients(activeCampaign||"");}
  return <main className="admin-dashboard campaign-page" dir={rtl?"rtl":"ltr"}>
   <header className="admin-topbar"><a className="admin-logo" href="/">A<span>.</span></a><div><b>ASIL AL TAWOOK</b><small>WhatsApp Campaign Centre · مركز حملات واتساب</small></div><button className="admin-outline admin-link-button" onClick={toggleLanguage}>{rtl?"English":"العربية"}</button><a className="admin-outline admin-link-button" href="/admin">Dashboard</a></header>
