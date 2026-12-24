@@ -157,7 +157,8 @@ export default function AdminDashboardPage() {
         <a className="active" href="/admin"><LayoutDashboard size={18}/><span>{tx.overview}</span><i>●</i></a>
         <a href="/admin/notifications"><Bell size={18}/><span>{tx.notifications}</span><ArrowUpRight size={14}/></a>
         <a href="/admin/customers"><Users size={18}/><span>{tx.customers}</span><ArrowUpRight size={14}/></a>
-        <a href="/admin/campaigns"><MessageCircle size={18}/><span>{tx.campaigns}</span><ArrowUpRight size={14}/></a>\n        <a href="/admin/extras"><SlidersHorizontal size={17}/>{tx.extras}</a><a href="/admin/offers"><Megaphone size={18}/><span>{tx.offers}</span><ArrowUpRight size={14}/></a>
+        <a href="/admin/campaigns"><MessageCircle size={18}/><span>{tx.campaigns}</span><ArrowUpRight size={14}/></a>
+        <a href="/admin/extras"><SlidersHorizontal size={17}/>{tx.extras}</a><a href="/admin/offers"><Megaphone size={18}/><span>{tx.offers}</span><ArrowUpRight size={14}/></a>
         <a href="/admin/reports"><ChartNoAxesCombined size={18}/><span>{tx.reports}</span><ArrowUpRight size={14}/></a>
         <a href="/admin/qr-codes"><QrCode size={18}/><span>{tx.qr}</span><ArrowUpRight size={14}/></a>
         <a href="/waiter"><ClipboardList size={18}/><span>{tx.waiter}</span><ArrowUpRight size={14}/></a>
