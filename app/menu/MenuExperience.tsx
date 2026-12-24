@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, Search, ShoppingBag, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type Category = { id: string; name_en: string; name_ar: string; sort_order: number };
@@ -20,6 +20,8 @@ export default function MenuExperience() {
   const [items, setItems] = useState<MenuItem[]>([]);
   const [offers, setOffers] = useState<MenuOffer[]>([]);
   const [category, setCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -34,8 +36,8 @@ export default function MenuExperience() {
   const [confirmation, setConfirmation] = useState<{number:number; total:number} | null>(null);
   const rtl = locale === "ar";
   const t = {
-    en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR", reviewUs:"Rate us on Google", whatsappOffers:"Tick the WhatsApp box to get offers and discounts" },
-    ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س", reviewUs:"قيّمنا على Google", whatsappOffers:"ضع علامة على مربع واتساب للحصول على العروض والخصومات" }
+    en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR", reviewUs:"Rate us on Google", search:"Search the menu", details:"View details", popular:"FRESHLY PREPARED", whatsappOffers:"Tick the WhatsApp box to get offers and discounts" },
+    ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س", reviewUs:"قيّمنا على Google", search:"ابحث في القائمة", details:"عرض التفاصيل", popular:"طازج يومياً", whatsappOffers:"ضع علامة على مربع واتساب للحصول على العروض والخصومات" }
   }[locale];
   const discountPercentFor = (item: MenuItem) => whatsappOffers ? offers
     .filter(offer => Number(offer.discount_percent) > 0 &&
@@ -57,7 +59,8 @@ export default function MenuExperience() {
     : t.whatsappOffers;
   const total = useMemo(() => cart.reduce((sum,line) => sum + priceFor(line.item) * line.quantity, 0), [cart, offers, whatsappOffers]);
   const originalTotal = useMemo(() => cart.reduce((sum,line) => sum + Number(line.item.price_sar) * line.quantity, 0), [cart]);
-  const visibleItems = category === "all" ? items : items.filter(i => i.category_id === category);
+  const visibleItems = (category === "all" ? items : items.filter(i => i.category_id === category)).filter(item => { const q=searchQuery.trim().toLocaleLowerCase(); return !q || [item.name_en,item.name_ar,item.description_en,item.description_ar].some(value=>(value||"").toLocaleLowerCase().includes(q)); });
+  const cartCount = cart.reduce((sum,line)=>sum+line.quantity,0);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -117,12 +120,14 @@ export default function MenuExperience() {
       <div className="menu-offer-copy"><b className="menu-offer-discount">{offer.discount_label || (Number(offer.discount_percent)>0 ? `${offer.discount_percent}% OFF` : "")}</b><h3>{rtl?offer.title_ar:offer.title_en}</h3><p>{rtl?offer.description_ar:offer.description_en}</p><button onClick={()=>{const target=offer.menu_item_id?document.getElementById("menu-item-"+offer.menu_item_id):document.querySelector(".category-tabs");target?.scrollIntoView({behavior:"smooth",block:"center"});}}>{offer.menu_item_id?(rtl?"عرض الصنف":"View item"):(rtl?"استكشف القائمة":"Explore menu")} <span>↗</span></button></div>
     </article>)}</div></section> }
     {loading ? <p className="menu-message">{t.loading}</p> : error==="missing-env" || error==="load" ? <p className="menu-message">{t.unavailable}</p> :
-      <><nav className="category-tabs"><button className={category==="all"?"active":""} onClick={()=>setCategory("all")}>{t.all}</button>{categories.map(c=><button key={c.id} className={category===c.id?"active":""} onClick={()=>setCategory(c.id)}>{rtl?c.name_ar:c.name_en}</button>)}</nav>
+      <><div className="menu-search-wrap"><Search size={18}/><input value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder={t.search} aria-label={t.search}/>{searchQuery && <button onClick={()=>setSearchQuery("")} aria-label="Clear search">×</button>}</div><nav className="category-tabs"><button className={category==="all"?"active":""} onClick={()=>setCategory("all")}>{t.all}</button>{categories.map(c=><button key={c.id} className={category===c.id?"active":""} onClick={()=>setCategory(c.id)}>{rtl?c.name_ar:c.name_en}</button>)}</nav>
       {items.length===0 ? <p className="menu-message">{t.noItems}</p> : <section className="menu-grid">{visibleItems.map(item=><article className="menu-card" id={"menu-item-"+item.id} key={item.id}>{discountPercentFor(item)>0 && <div className="menu-item-offer">{discountPercentFor(item)}% OFF · {rtl?"خصم":"DISCOUNT"}</div>}{offersForDisplay.filter(offer=>offer.discount_scope==="menu_item" && offer.menu_item_id===item.id).map(offer=><div className="menu-item-offer" key={offer.id}>{rtl?offer.title_ar:offer.title_en}</div>)}
         {item.image_url ? <img src={item.image_url} alt={rtl?item.name_ar:item.name_en}/> : <div className="menu-image-placeholder">A.</div>}
-        <div className="menu-card-body"><h2>{rtl?item.name_ar:item.name_en}</h2><p>{rtl?item.description_ar:item.description_en}</p><div className="menu-card-bottom"><strong>{discountPercentFor(item)>0 ? <><s>{Number(item.price_sar).toFixed(2)}</s> <b>{priceFor(item).toFixed(2)}</b></> : Number(item.price_sar).toFixed(2)} {t.currency}</strong><button onClick={()=>add(item)}><Plus size={15}/>{t.add}</button></div></div>
+        <div className="menu-card-body"><span className="menu-card-kicker">{t.popular}</span><h2>{rtl?item.name_ar:item.name_en}</h2><p>{rtl?item.description_ar:item.description_en}</p><button className="menu-details-link" onClick={()=>setSelectedItem(item)}>{t.details} ↗</button><div className="menu-card-bottom"><strong>{discountPercentFor(item)>0 ? <><s>{Number(item.price_sar).toFixed(2)}</s> <b>{priceFor(item).toFixed(2)}</b></> : Number(item.price_sar).toFixed(2)} {t.currency}</strong><button onClick={()=>add(item)}><Plus size={15}/>{t.add}</button></div></div>
       </article>)}</section>}</>}
     <footer className="ordering-footer">ASIL AL TAWOOK · JEDDAH <a className="menu-google-review" href={restaurantBrand.reviewUrl} target="_blank" rel="noopener noreferrer">{t.reviewUs} ↗</a></footer>
+    {selectedItem && <div className="item-detail-backdrop" onClick={()=>setSelectedItem(null)}><section className="item-detail-panel" onClick={e=>e.stopPropagation()}><button className="item-detail-close" onClick={()=>setSelectedItem(null)} aria-label="Close"><X/></button>{selectedItem.image_url && <img className="item-detail-image" src={selectedItem.image_url} alt={rtl?selectedItem.name_ar:selectedItem.name_en}/>}<div className="item-detail-copy"><span className="menu-card-kicker">{t.popular}</span><h2>{rtl?selectedItem.name_ar:selectedItem.name_en}</h2><p>{rtl?selectedItem.description_ar:selectedItem.description_en}</p><strong>{discountPercentFor(selectedItem)>0 ? <><s>{Number(selectedItem.price_sar).toFixed(2)}</s> {priceFor(selectedItem).toFixed(2)}</> : Number(selectedItem.price_sar).toFixed(2)} {t.currency}</strong><button className="place-order" onClick={()=>{add(selectedItem);setSelectedItem(null);}}><Plus size={17}/>{t.add}</button></div></section></div>}
+    {cartCount>0 && <button className="mobile-sticky-cart" onClick={()=>setCartOpen(true)}><span><ShoppingBag size={18}/>{t.cart} · {cartCount}</span><b>{total.toFixed(2)} {t.currency}</b></button>}
     {cartOpen && <div className="cart-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-panel" onClick={e=>e.stopPropagation()}>
       <div className="cart-heading"><h2>{t.cart}</h2><button onClick={()=>setCartOpen(false)}><X/></button></div>
       {cart.length===0 ? <p className="menu-message">{t.empty}</p> : <>
