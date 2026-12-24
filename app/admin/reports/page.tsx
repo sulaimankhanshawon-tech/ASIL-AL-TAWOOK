@@ -6,7 +6,8 @@ import { supabase } from "@/lib/supabase";
 import "../admin.css";
 
 type Order = { id:string; order_number:number; order_type:"dine_in"|"pickup"; status:string; payment_status:string; subtotal_sar:number; discount_sar:number; total_sar:number; created_at:string };
-type Item = { order_id:string; item_name_en:string; item_name_ar:string; quantity:number; line_total_sar:number; discount_sar:number };
+type Item = { id:string; order_id:string; item_name_en:string; item_name_ar:string; quantity:number; line_total_sar:number; discount_sar:number };
+type ExtraSale = {order_item_id:string;extra_name_en:string;extra_name_ar:string;quantity:number;line_total_sar:number};
 
 function localDateValue(date:Date) {
   const offset = date.getTimezoneOffset();
@@ -18,6 +19,7 @@ export default function SalesReportPage() {
   const [date,setDate]=useState(()=>localDateValue(new Date()));
   const [orders,setOrders]=useState<Order[]>([]);
   const [items,setItems]=useState<Item[]>([]);
+  const [extras,setExtras]=useState<ExtraSale[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [ready,setReady]=useState(false);
@@ -39,11 +41,15 @@ export default function SalesReportPage() {
     setOrders(rows);
     if(rows.length){
       const {data:itemData,error:itemError}=await supabase.from("restaurant_order_items")
-        .select("order_id,item_name_en,item_name_ar,quantity,line_total_sar,discount_sar")
+        .select("id,order_id,item_name_en,item_name_ar,quantity,line_total_sar,discount_sar")
         .in("order_id",rows.map(x=>x.id));
       if(itemError){setError(itemError.message);setItems([]);setLoading(false);return;}
-      setItems((itemData||[]) as Item[]);
-    } else setItems([]);
+      const orderItems=(itemData||[]) as Item[];
+      setItems(orderItems);
+      const {data:extraData,error:extraError}=await supabase.from("restaurant_order_item_extras").select("order_item_id,extra_name_en,extra_name_ar,quantity,line_total_sar").in("order_item_id",orderItems.map(x=>x.id));
+      if(extraError){setError(extraError.message);setExtras([]);setLoading(false);return;}
+      setExtras((extraData||[]) as ExtraSale[]);
+    } else {setItems([]);setExtras([]);}
     setLoading(false);
   },[date]);
 
@@ -69,8 +75,10 @@ export default function SalesReportPage() {
     const sum=(list:Order[])=>list.reduce((n,o)=>n+Number(o.total_sar),0);
     const byItem=new Map<string,{en:string;ar:string;qty:number;total:number}>();
     items.forEach(i=>{const key=i.item_name_en+"|"+i.item_name_ar;const v=byItem.get(key)||{en:i.item_name_en,ar:i.item_name_ar,qty:0,total:0};v.qty+=Number(i.quantity);v.total+=Number(i.line_total_sar);byItem.set(key,v);});
-    return {paid:paid.length,unpaid:unpaid.length,refunded:refunded.length,paidTotal:sum(paid),unpaidTotal:sum(unpaid),discountTotal:orders.reduce((n,o)=>n+Number(o.discount_sar||0),0),dineIn:orders.filter(o=>o.order_type==="dine_in").length,pickup:orders.filter(o=>o.order_type==="pickup").length,items:[...byItem.values()].sort((a,b)=>b.qty-a.qty)};
-  },[orders,items]);
+    const byExtra=new Map<string,{en:string;ar:string;qty:number;total:number}>();
+    extras.forEach(x=>{const key=x.extra_name_en+"|"+x.extra_name_ar;const v=byExtra.get(key)||{en:x.extra_name_en,ar:x.extra_name_ar,qty:0,total:0};v.qty+=Number(x.quantity);v.total+=Number(x.line_total_sar);byExtra.set(key,v);});
+    return {paid:paid.length,unpaid:unpaid.length,refunded:refunded.length,paidTotal:sum(paid),unpaidTotal:sum(unpaid),discountTotal:orders.reduce((n,o)=>n+Number(o.discount_sar||0),0),dineIn:orders.filter(o=>o.order_type==="dine_in").length,pickup:orders.filter(o=>o.order_type==="pickup").length,items:[...byItem.values()].sort((a,b)=>b.qty-a.qty),extras:[...byExtra.values()].sort((a,b)=>b.qty-a.qty)};
+  },[orders,items,extras]);
 
   const downloadPdf=async()=>{
     if(loading||downloading)return;
@@ -141,6 +149,8 @@ export default function SalesReportPage() {
       table(["Product","Quantity","Sales SAR"],
         stats.items.map(i=>[i.en,String(i.qty),i.total.toFixed(2)]),
         [105,30,37]);
+      section("EXTRAS SOLD");
+      table(["Extra","Quantity","Sales SAR"],stats.extras.map(i=>[i.en,String(i.qty),i.total.toFixed(2)]),[105,30,37]);
       ensureSpace(12);
       doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(110,110,110);
       doc.text("Generated from ASIL AL TAWOOK order records. All amounts in Saudi Riyals (SAR).",margin,y);
@@ -169,6 +179,8 @@ export default function SalesReportPage() {
         <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الطلب" : "Order"}</th><th>{rtl ? "الوقت" : "Time"}</th><th>{rtl ? "النوع" : "Type"}</th><th>{rtl ? "حالة المطبخ" : "Kitchen status"}</th><th>{rtl ? "الدفع" : "Payment"}</th><th>{rtl ? "الإجمالي" : "Total"}</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>#{o.order_number}</td><td>{new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td><td>{o.order_type==="dine_in"?"Dine-in":"Pickup"}</td><td>{o.status}</td><td>{o.payment_status}</td><td>{Number(o.total_sar).toFixed(2)}</td></tr>)}{!orders.length&&<tr><td colSpan={6}>{rtl ? "لا توجد طلبات في هذا التاريخ." : "No orders for this date."}</td></tr>}</tbody></table></div>
         <h3>{rtl ? "الأصناف المباعة" : "Items sold"}</h3>
         <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الصنف" : "Product"}</th><th>المنتج</th><th>{rtl ? "الكمية" : "Quantity"}</th><th>{rtl ? "المبيعات" : "Sales"}</th></tr></thead><tbody>{stats.items.map((i,index)=><tr key={index}><td>{i.en}</td><td dir="rtl">{i.ar}</td><td>{i.qty}</td><td>{i.total.toFixed(2)} SAR</td></tr>)}{!stats.items.length&&<tr><td colSpan={4}>{rtl ? "لم يتم بيع أصناف." : "No items sold."}</td></tr>}</tbody></table></div>
+        <h3>{rtl ? "الإضافات المباعة" : "Extras sold"}</h3>
+        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الإضافة" : "Extra"}</th><th>{rtl ? "الكمية" : "Quantity"}</th><th>{rtl ? "المبيعات" : "Sales"}</th></tr></thead><tbody>{stats.extras.map((x,index)=><tr key={index}><td>{x.en} <small dir="rtl">{x.ar}</small></td><td>{x.qty}</td><td>{x.total.toFixed(2)} SAR</td></tr>)}{!stats.extras.length&&<tr><td colSpan={3}>{rtl ? "لا توجد إضافات مباعة." : "No extras sold."}</td></tr>}</tbody></table></div>
         <footer className="sales-report-footer">{rtl ? "تم إنشاء التقرير من سجلات طلبات أصيل الطاووق · جميع المبالغ بالريال السعودي (SAR)." : "Generated from ASIL AL TAWOOK order records · All amounts in Saudi Riyals (SAR)."}</footer>
       </>}
     </section>
