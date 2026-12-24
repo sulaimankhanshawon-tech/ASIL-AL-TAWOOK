@@ -500,3 +500,22 @@ footer{background:var(--forest);color:var(--cream)}
 /* Keep the optional WhatsApp marketing choice directly beneath the phone field. */
 .checkout-fields .marketing-optin{display:flex;align-items:flex-start;gap:9px;margin-top:-5px;font-size:11px;line-height:1.45;cursor:pointer;color:#4d5548}
 .checkout-fields .marketing-optin input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;padding:0;accent-color:#17452F}
+
+
+/* Google Maps review link in the customer menu footer */
+.menu-google-review{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:14px auto 0;
+  padding:11px 18px;
+  border:1px solid #D4AF37;
+  border-radius:3px;
+  background:#F4F0E6;
+  color:#17452F;
+  font-size:12px;
+  font-weight:800;
+  text-decoration:none;
+  transition:background .2s ease,transform .2s ease;
+}
+.menu-google-review:hover{background:#D4AF37;transform:translateY(-1px)}
