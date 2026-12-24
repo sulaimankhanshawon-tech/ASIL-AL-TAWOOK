@@ -10,7 +10,8 @@ type Order = {
   table_number: string | null; customer_name: string | null; customer_phone: string;
   notes: string; status: string; total_sar: number; created_at: string;
 };
-type OrderItem = { id: string; order_id: string; item_name_en: string; item_name_ar: string; quantity: number };
+type ExtraSnapshot = {id:string;order_item_id:string;extra_name_en:string;extra_name_ar:string;quantity:number;line_total_sar:number};
+type OrderItem = { id: string; order_id: string; item_name_en: string; item_name_ar: string; quantity: number; extras:ExtraSnapshot[] };
 type KitchenOrder = Order & { items: OrderItem[] };
 
 const lanes = [
@@ -32,15 +33,17 @@ export default function KitchenDisplayPage() {
   const [error, setError] = useState("");
   const loadOrders = useCallback(async () => {
     if (!supabase) { setError("Supabase environment variables are missing."); setLoading(false); return; }
-    const [orderResult, itemResult] = await Promise.all([
+    const [orderResult, itemResult, extrasResult] = await Promise.all([
       supabase.from("restaurant_orders").select("id,order_number,order_type,table_number,customer_name,customer_phone,notes,status,total_sar,created_at").not("status", "in", '("completed","cancelled")').order("created_at", { ascending: true }),
-      supabase.from("restaurant_order_items").select("id,order_id,item_name_en,item_name_ar,quantity")
+      supabase.from("restaurant_order_items").select("id,order_id,item_name_en,item_name_ar,quantity"),
+      supabase.from("restaurant_order_item_extras").select("id,order_item_id,extra_name_en,extra_name_ar,quantity,line_total_sar")
     ]);
-    if (orderResult.error || itemResult.error) {
-      setError(orderResult.error?.message || itemResult.error?.message || "Could not load kitchen orders.");
+    if (orderResult.error || itemResult.error || extrasResult.error) {
+      setError(orderResult.error?.message || itemResult.error?.message || extrasResult.error?.message || "Could not load kitchen orders.");
       setLoading(false); return;
     }
-    const items = (itemResult.data || []) as OrderItem[];
+    const extras = (extrasResult.data || []) as ExtraSnapshot[];
+    const items = ((itemResult.data || []) as Omit<OrderItem,"extras">[]).map(item=>({...item,extras:extras.filter(extra=>extra.order_item_id===item.id)}));
     setOrders(((orderResult.data || []) as Order[]).map(order => ({ ...order, items: items.filter(item => item.order_id === order.id) })));
     setError(""); setLoading(false);
   }, []);
@@ -87,7 +90,7 @@ export default function KitchenDisplayPage() {
           {laneOrders.length === 0 ? <p className="kitchen-empty">{tx.empty}</p> : laneOrders.map(order => <article className="kitchen-order" key={order.id}>
             <div className="kitchen-order-top"><div><div className="kitchen-order-number">#{order.order_number}</div><div className="kitchen-order-type">{order.order_type === "dine_in" ? `${tx.dine} · Table ${order.table_number || "—"}` : tx.pickup}</div></div><time className="kitchen-order-time">{new Date(order.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
             <p className="kitchen-customer">{order.customer_name || tx.customer} · {order.customer_phone}</p>
-            <div className="kitchen-items">{order.items.map(item => <div className="kitchen-item" key={item.id}><span className="kitchen-qty">×{item.quantity}</span><span className="kitchen-item-names"><b>{item.item_name_en}</b><small dir="rtl">{item.item_name_ar}</small></span></div>)}</div>
+            <div className="kitchen-items">{order.items.map(item => <div className="kitchen-item" key={item.id}><span className="kitchen-qty">×{item.quantity}</span><span className="kitchen-item-names"><b>{item.item_name_en}</b><small dir="rtl">{item.item_name_ar}</small>{item.extras.map(extra=><small className="kitchen-extra" key={extra.id}>↳ {extra.extra_name_en} ×{extra.quantity}</small>)}</span></div>)}</div>
             {order.notes && <p className="kitchen-note">{tx.note}: {order.notes}</p>}
             <footer className="kitchen-order-footer"><span className="kitchen-total">{Number(order.total_sar).toFixed(2)} SAR</span><button className="admin-primary" disabled={busyId === order.id} onClick={() => void updateStatus(order, lane.next)}>{busyId === order.id ? tx.updating : lane.action}</button></footer>
           </article>)}
