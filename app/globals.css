@@ -657,3 +657,16 @@ footer{background:var(--forest);color:var(--cream)}
   .site .mobile-sticky-cart span{display:flex;align-items:center;gap:9px}
   .site .mobile-sticky-cart b{color:#F3D778}
 }
+
+
+/* Customer item extras selector */
+.site .item-extra-group{border:1px solid #e7e1d5;border-radius:12px;padding:13px;margin:15px 0;background:#fffefa}
+.site .item-extra-group legend{padding:0 7px;color:#17452F;font-size:14px;font-weight:800}
+.site .item-extra-group>small{display:block;color:#817c70;font-size:11px;margin:0 0 8px}
+.site .item-extra-option{display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid #eee9df;cursor:pointer;font-size:13px}
+.site .item-extra-option input{width:18px;height:18px;accent-color:#17452F}
+.site .item-extra-option span{flex:1;color:#26382c}
+.site .item-extra-option b{color:#17452F;font-size:12px;white-space:nowrap}
+.site .cart-extra-label{display:block;color:#8a714b;font-size:11px;margin-top:3px}
+.site .item-detail-copy .place-order{margin-top:16px}
+.kitchen-extra,.cashier-extra{display:block;color:#9a7540;font-size:11px;font-weight:600;margin-top:3px}
