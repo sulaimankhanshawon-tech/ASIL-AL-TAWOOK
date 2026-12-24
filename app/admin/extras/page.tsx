@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, RefreshCw, ArrowLeft } from "lucide-react";
+import { Trash2, RefreshCw, ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import "../admin.css";
 
