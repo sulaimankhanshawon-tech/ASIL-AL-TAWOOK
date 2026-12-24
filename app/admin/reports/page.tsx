@@ -20,6 +20,7 @@ export default function SalesReportPage() {
   const [orders,setOrders]=useState<Order[]>([]);
   const [items,setItems]=useState<Item[]>([]);
   const [extras,setExtras]=useState<ExtraSale[]>([]);
+  const [extras,setExtras]=useState<ExtraSale[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [ready,setReady]=useState(false);
@@ -151,6 +152,8 @@ export default function SalesReportPage() {
         [105,30,37]);
       section("EXTRAS SOLD");
       table(["Extra","Quantity","Sales SAR"],stats.extras.map(i=>[i.en,String(i.qty),i.total.toFixed(2)]),[105,30,37]);
+      section("EXTRAS SOLD");
+      table(["Extra","Quantity","Sales SAR"],stats.extras.map(i=>[i.en,String(i.qty),i.total.toFixed(2)]),[105,30,37]);
       ensureSpace(12);
       doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(110,110,110);
       doc.text("Generated from ASIL AL TAWOOK order records. All amounts in Saudi Riyals (SAR).",margin,y);
@@ -179,6 +182,8 @@ export default function SalesReportPage() {
         <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الطلب" : "Order"}</th><th>{rtl ? "الوقت" : "Time"}</th><th>{rtl ? "النوع" : "Type"}</th><th>{rtl ? "حالة المطبخ" : "Kitchen status"}</th><th>{rtl ? "الدفع" : "Payment"}</th><th>{rtl ? "الإجمالي" : "Total"}</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>#{o.order_number}</td><td>{new Date(o.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td><td>{o.order_type==="dine_in"?"Dine-in":"Pickup"}</td><td>{o.status}</td><td>{o.payment_status}</td><td>{Number(o.total_sar).toFixed(2)}</td></tr>)}{!orders.length&&<tr><td colSpan={6}>{rtl ? "لا توجد طلبات في هذا التاريخ." : "No orders for this date."}</td></tr>}</tbody></table></div>
         <h3>{rtl ? "الأصناف المباعة" : "Items sold"}</h3>
         <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الصنف" : "Product"}</th><th>المنتج</th><th>{rtl ? "الكمية" : "Quantity"}</th><th>{rtl ? "المبيعات" : "Sales"}</th></tr></thead><tbody>{stats.items.map((i,index)=><tr key={index}><td>{i.en}</td><td dir="rtl">{i.ar}</td><td>{i.qty}</td><td>{i.total.toFixed(2)} SAR</td></tr>)}{!stats.items.length&&<tr><td colSpan={4}>{rtl ? "لم يتم بيع أصناف." : "No items sold."}</td></tr>}</tbody></table></div>
+        <h3>{rtl ? "الإضافات المباعة" : "Extras sold"}</h3>
+        <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الإضافة" : "Extra"}</th><th>{rtl ? "الكمية" : "Quantity"}</th><th>{rtl ? "المبيعات" : "Sales"}</th></tr></thead><tbody>{stats.extras.map((x,index)=><tr key={index}><td>{x.en} <small dir="rtl">{x.ar}</small></td><td>{x.qty}</td><td>{x.total.toFixed(2)} SAR</td></tr>)}{!stats.extras.length&&<tr><td colSpan={3}>{rtl ? "لا توجد إضافات مباعة." : "No extras sold."}</td></tr>}</tbody></table></div>
         <h3>{rtl ? "الإضافات المباعة" : "Extras sold"}</h3>
         <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>{rtl ? "الإضافة" : "Extra"}</th><th>{rtl ? "الكمية" : "Quantity"}</th><th>{rtl ? "المبيعات" : "Sales"}</th></tr></thead><tbody>{stats.extras.map((x,index)=><tr key={index}><td>{x.en} <small dir="rtl">{x.ar}</small></td><td>{x.qty}</td><td>{x.total.toFixed(2)} SAR</td></tr>)}{!stats.extras.length&&<tr><td colSpan={3}>{rtl ? "لا توجد إضافات مباعة." : "No extras sold."}</td></tr>}</tbody></table></div>
         <footer className="sales-report-footer">{rtl ? "تم إنشاء التقرير من سجلات طلبات أصيل الطاووق · جميع المبالغ بالريال السعودي (SAR)." : "Generated from ASIL AL TAWOOK order records · All amounts in Saudi Riyals (SAR)."}</footer>
