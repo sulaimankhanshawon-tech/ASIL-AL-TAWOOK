@@ -16,7 +16,7 @@ type MenuOffer = { id:string; menu_item_id:string|null; discount_scope:"announce
 export default function MenuExperience() {
   const [locale, setLocale] = useState<"en" | "ar">("en");
   const [categories, setCategories] = useState<Category[]>([]);
-  const [restaurantBrand, setRestaurantBrand] = useState<{nameEn:string;nameAr:string;logoUrl:string|null}>({nameEn:"ASIL AL TAWOOK",nameAr:"أصيل الطاووق",logoUrl:null});
+  const [restaurantBrand, setRestaurantBrand] = useState<{nameEn:string;nameAr:string;logoUrl:string|null;reviewUrl:string}>({nameEn:"ASIL AL TAWOOK",nameAr:"أصيل الطاووق",logoUrl:null,reviewUrl:"https://maps.app.goo.gl/XCGkHxkyYXeAD3Fe6"});
   const [items, setItems] = useState<MenuItem[]>([]);
   const [offers, setOffers] = useState<MenuOffer[]>([]);
   const [category, setCategory] = useState("all");
@@ -34,8 +34,8 @@ export default function MenuExperience() {
   const [confirmation, setConfirmation] = useState<{number:number; total:number} | null>(null);
   const rtl = locale === "ar";
   const t = {
-    en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR", whatsappOffers:"Tick the WhatsApp box to get offers and discounts" },
-    ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س", whatsappOffers:"ضع علامة على مربع واتساب للحصول على العروض والخصومات" }
+    en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR", reviewUs:"Rate us on Google", whatsappOffers:"Tick the WhatsApp box to get offers and discounts" },
+    ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س", reviewUs:"قيّمنا على Google", whatsappOffers:"ضع علامة على مربع واتساب للحصول على العروض والخصومات" }
   }[locale];
   const discountPercentFor = (item: MenuItem) => whatsappOffers ? offers
     .filter(offer => Number(offer.discount_percent) > 0 &&
@@ -70,13 +70,13 @@ export default function MenuExperience() {
     Promise.all([
       supabase.from("menu_categories").select("id,name_en,name_ar,sort_order").eq("is_active",true).order("sort_order"),
       supabase.from("menu_items").select("id,category_id,name_en,name_ar,description_en,description_ar,price_sar,image_url,sort_order").eq("is_available",true).order("sort_order"),
-      supabase.from("restaurant_branding").select("restaurant_name_en,restaurant_name_ar,logo_url").eq("id",true).maybeSingle(),
+      supabase.from("restaurant_branding").select("restaurant_name_en,restaurant_name_ar,logo_url,maps_url,review_url").eq("id",true).maybeSingle(),
       supabase.from("restaurant_marketing_offers").select("id,menu_item_id,discount_scope,discount_percent,title_en,title_ar,description_en,description_ar,discount_label,image_url,starts_at,ends_at").eq("is_published",true).lte("starts_at",new Date().toISOString()).order("starts_at",{ascending:false})
     ]).then(([cats, menu, branding, activeOffers]) => {
       if (cats.error || menu.error) setError("load");
       else { setCategories(cats.data || []); setItems(menu.data || []); }
       if (activeOffers.data) setOffers((activeOffers.data as MenuOffer[]).filter(offer=>!offer.ends_at || new Date(offer.ends_at)>new Date()));
-      if (branding.data) setRestaurantBrand({nameEn:branding.data.restaurant_name_en || "ASIL AL TAWOOK",nameAr:branding.data.restaurant_name_ar || "أصيل الطاووق",logoUrl:branding.data.logo_url || null});
+      if (branding.data) setRestaurantBrand({nameEn:branding.data.restaurant_name_en || "ASIL AL TAWOOK",nameAr:branding.data.restaurant_name_ar || "أصيل الطاووق",logoUrl:branding.data.logo_url || null,reviewUrl:branding.data.review_url || branding.data.maps_url || "https://maps.app.goo.gl/XCGkHxkyYXeAD3Fe6"});
       setLoading(false);
     });
   }, []);
@@ -122,7 +122,7 @@ export default function MenuExperience() {
         {item.image_url ? <img src={item.image_url} alt={rtl?item.name_ar:item.name_en}/> : <div className="menu-image-placeholder">A.</div>}
         <div className="menu-card-body"><h2>{rtl?item.name_ar:item.name_en}</h2><p>{rtl?item.description_ar:item.description_en}</p><div className="menu-card-bottom"><strong>{discountPercentFor(item)>0 ? <><s>{Number(item.price_sar).toFixed(2)}</s> <b>{priceFor(item).toFixed(2)}</b></> : Number(item.price_sar).toFixed(2)} {t.currency}</strong><button onClick={()=>add(item)}><Plus size={15}/>{t.add}</button></div></div>
       </article>)}</section>}</>}
-    <footer className="ordering-footer">ASIL AL TAWOOK · JEDDAH</footer>
+    <footer className="ordering-footer">ASIL AL TAWOOK · JEDDAH <a className="menu-google-review" href={restaurantBrand.reviewUrl} target="_blank" rel="noopener noreferrer">{t.reviewUs} ↗</a></footer>
     {cartOpen && <div className="cart-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-panel" onClick={e=>e.stopPropagation()}>
       <div className="cart-heading"><h2>{t.cart}</h2><button onClick={()=>setCartOpen(false)}><X/></button></div>
       {cart.length===0 ? <p className="menu-message">{t.empty}</p> : <>
