@@ -44,6 +44,8 @@ export default function MenuExperience() {
     en: { menu:"Our Menu", subtitle:"Freshly prepared, just for you.", all:"All items", add:"Add", cart:"Your order", empty:"Your cart is empty.", total:"Total", checkout:"Checkout", phone:"Mobile number", name:"Name (optional)", table:"Table number", notes:"Special instructions", place:"Place order", pickup:"Pickup", dine:"Dine in", loading:"Loading menu…", unavailable:"Menu is not connected yet. Please try again later.", noItems:"Our menu is being prepared. Please check back soon.", success:"Order received!", order:"Order number", thanks:"Thank you. Our team has received your order.", close:"Continue browsing", track:"Track your order", required:"Please enter a valid phone number and required order details.", currency:"SAR", reviewUs:"Rate us on Google", search:"Search the menu", details:"View details", popular:"FRESHLY PREPARED", noResults:"No dishes match your search.", whatsappOffers:"Tick the WhatsApp box to get offers and discounts" },
     ar: { menu:"قائمتنا", subtitle:"طازج ومحضّر خصيصاً لك.", all:"كل الأصناف", add:"أضف", cart:"طلبك", empty:"سلتك فارغة.", total:"الإجمالي", checkout:"إتمام الطلب", phone:"رقم الجوال", name:"الاسم (اختياري)", table:"رقم الطاولة", notes:"ملاحظات خاصة", place:"تأكيد الطلب", pickup:"استلام", dine:"تناول الطعام", loading:"جاري تحميل القائمة…", unavailable:"القائمة غير متصلة حالياً. يرجى المحاولة لاحقاً.", noItems:"نعمل على تجهيز قائمتنا. زورونا قريباً.", success:"تم استلام طلبك!", order:"رقم الطلب", thanks:"شكراً لك، استلم فريقنا طلبك.", close:"متابعة التصفح", track:"تتبع طلبك", required:"يرجى إدخال رقم جوال صحيح والبيانات المطلوبة.", currency:"ر.س", reviewUs:"قيّمنا على Google", search:"ابحث في القائمة", details:"عرض التفاصيل", popular:"طازج يومياً", noResults:"لا توجد أصناف تطابق بحثك.", whatsappOffers:"ضع علامة على مربع واتساب للحصول على العروض والخصومات" }
   }[locale];
+  const extraGroupsFor = (item:MenuItem) => extraGroups.filter(g=>g.is_active && (g.scope==="whole_menu" || g.menu_item_id===item.id));
+  const extrasPrice = (extras:SelectedExtra[]) => extras.reduce((sum,x)=>sum+Number(x.price_sar)*x.quantity,0);
   const discountPercentFor = (item: MenuItem) => whatsappOffers ? offers
     .filter(offer => Number(offer.discount_percent) > 0 &&
       (offer.discount_scope === "whole_menu" || (offer.discount_scope === "menu_item" && offer.menu_item_id === item.id)))
@@ -66,8 +68,6 @@ export default function MenuExperience() {
   const originalTotal = useMemo(() => cart.reduce((sum,line) => sum + (Number(line.item.price_sar)+extrasPrice(line.extras)) * line.quantity, 0), [cart]);
   const visibleItems = (category === "all" ? items : items.filter(i => i.category_id === category)).filter(item => { const q=searchQuery.trim().toLocaleLowerCase(); return !q || [item.name_en,item.name_ar,item.description_en,item.description_ar].some(value=>(value||"").toLocaleLowerCase().includes(q)); });
   const cartCount = cart.reduce((sum,line)=>sum+line.quantity,0);
-  const extraGroupsFor = (item:MenuItem) => extraGroups.filter(g=>g.is_active && (g.scope==="whole_menu" || g.menu_item_id===item.id));
-  const extrasPrice = (extras:SelectedExtra[]) => extras.reduce((sum,x)=>sum+Number(x.price_sar)*x.quantity,0);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
