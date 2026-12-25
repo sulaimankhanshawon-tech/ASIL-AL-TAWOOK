@@ -717,3 +717,68 @@ footer{background:var(--forest);color:var(--cream)}
  .site .menu-card-body>p{font-size:10px}
  .site .menu-card-bottom button{border-radius:999px}
 }
+
+
+/* Compact food-photo category tiles */
+.site .category-tabs{
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  padding:10px 4% 13px;
+}
+.site .category-tabs .category-photo-card{
+  position:relative;
+  flex:0 0 112px;
+  width:112px;
+  height:66px;
+  min-height:66px;
+  padding:7px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  overflow:hidden;
+  white-space:normal;
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:10px!important;
+  background-color:#45634d;
+  background-size:cover;
+  background-position:center;
+  color:#fff!important;
+  box-shadow:0 3px 10px rgba(17,39,24,.12);
+  transition:transform .18s ease,border-color .18s ease;
+}
+.site .category-tabs .category-photo-card span{
+  position:relative;
+  z-index:1;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.2;
+  text-align:center;
+  text-shadow:0 1px 5px rgba(0,0,0,.75);
+}
+.site .category-tabs .category-photo-card.active{
+  border:2px solid #D4AF37!important;
+  box-shadow:0 0 0 2px rgba(212,175,55,.18),0 4px 12px rgba(17,39,24,.16);
+}
+.site .category-tabs .category-photo-all{
+  background:linear-gradient(135deg,#17452F,#52765a)!important;
+}
+@media(max-width:700px){
+  .site .category-tabs{
+    gap:7px;
+    padding:8px 3% 11px;
+  }
+  .site .category-tabs .category-photo-card{
+    flex-basis:94px;
+    width:94px;
+    height:58px;
+    min-height:58px;
+    border-radius:9px!important;
+    padding:6px;
+  }
+  .site .category-tabs .category-photo-card span{font-size:10px}
+}
