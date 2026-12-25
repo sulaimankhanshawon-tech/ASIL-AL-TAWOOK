@@ -532,3 +532,17 @@
   .extras-manager-page .extras-admin-group-head>div:last-child{width:100%;flex-wrap:wrap}
   .extras-manager-page .extras-admin-option{align-items:flex-start;flex-direction:row}
 }
+
+
+/* Category photo upload controls */
+.admin-category-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-category-identity{display:flex;align-items:center;gap:11px;min-width:0}
+.admin-category-photo-preview{width:52px;height:44px;flex:0 0 52px;overflow:hidden;border:1px solid #e2ddcf;border-radius:7px;background:#f4f0e6;display:grid;place-items:center;color:#987448;font-weight:800}
+.admin-category-photo-preview img{width:100%;height:100%;object-fit:cover}
+.admin-category-identity>span{display:grid;gap:4px;min-width:0}
+.admin-category-identity small{color:#817c70;font-size:11px}
+.admin-category-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-category-upload{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:1px solid #d8d1c3;border-radius:7px;background:#f4f0e6;color:#17452F;font-size:11px;font-weight:700;cursor:pointer}
+.admin-category-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.admin-category-upload[aria-disabled="true"]{opacity:.55;pointer-events:none}
+@media(max-width:600px){.admin-category-row{align-items:flex-start}.admin-category-actions{width:100%;padding-left:63px}.admin-category-actions>*{font-size:10px}}
