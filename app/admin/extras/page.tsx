@@ -89,7 +89,7 @@ export default function ExtrasManagerPage(){
   const {error:e}=await supabase.from("restaurant_extra_groups").delete().eq("id",id);
   if(e)setError(e.message);else{if(selected===id)setSelected("");await load();}
  }
- return <main className="admin-shell" dir={rtl?"rtl":"ltr"}>
+ return <main className="admin-shell extras-manager-page" dir={rtl?"rtl":"ltr"}>
   <header className="admin-topbar"><a href="/admin" className="admin-back"><ArrowLeft size={16}/>{tx.back}</a><button className="admin-language" onClick={()=>{const next=!rtl;setRtl(next);window.localStorage.setItem("asil-admin-language",next?"ar":"en");}}>{rtl?"English":"العربية"}</button></header>
   <section className="admin-page-heading"><span>MENU CONFIGURATION</span><h1>{tx.title}</h1><p>{tx.intro}</p></section>
   <section className="admin-panel">
