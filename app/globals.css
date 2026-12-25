@@ -782,3 +782,51 @@ footer{background:var(--forest);color:var(--cream)}
   }
   .site .category-tabs .category-photo-card span{font-size:10px}
 }
+
+
+/* Reliable category-photo styling on the actual ordering component */
+.ordering .category-tabs{display:flex;overflow-x:auto;gap:8px;justify-content:flex-start;align-items:center;padding:9px 3%;background:#fbfaf7;scrollbar-width:none}
+.ordering .category-tabs::-webkit-scrollbar{display:none}
+.ordering .category-tabs .category-photo-card{
+  flex:0 0 94px!important;width:94px!important;height:58px!important;min-height:58px!important;
+  display:flex!important;align-items:flex-end!important;justify-content:center!important;
+  padding:6px!important;white-space:normal!important;overflow:hidden;
+  border:1px solid #e7e2d8!important;border-radius:9px!important;
+  background-color:#45634d!important;background-size:cover!important;background-position:center!important;
+  color:#fff!important;
+}
+.ordering .category-tabs .category-photo-card span{
+  color:#fff!important;font-size:10px!important;font-weight:800!important;text-align:center;
+  text-shadow:0 1px 5px #000!important;line-height:1.2;
+}
+.ordering .category-tabs .category-photo-card.active{border:2px solid #D4AF37!important}
+.ordering .category-tabs .category-photo-all{background:linear-gradient(135deg,#17452F,#52765a)!important}
+
+/* Keep checkout action visible while the cart contents scroll */
+.ordering .cart-panel{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));
+}
+.ordering .cart-panel>.place-order{
+  position:sticky;
+  bottom:0;
+  z-index:5;
+  flex:0 0 auto;
+  min-height:54px;
+  margin-top:16px;
+  margin-bottom:env(safe-area-inset-bottom);
+  border:2px solid #D4AF37;
+  border-radius:12px;
+  background:#17452F!important;
+  color:#fff!important;
+  box-shadow:0 -8px 20px rgba(248,245,239,.96),0 5px 16px rgba(0,0,0,.12);
+  font-size:15px;
+  font-weight:800;
+}
+.ordering .cart-panel>.place-order:disabled{opacity:.65}
+@media(max-width:700px){
+  .ordering .cart-panel{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .ordering .cart-panel>.place-order{min-height:56px;font-size:16px}
+}
