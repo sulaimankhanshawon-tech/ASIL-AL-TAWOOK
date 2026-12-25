@@ -250,7 +250,7 @@ export default function AdminDashboardPage() {
               const productCount = items.filter(item => item.category_id === category.id).length;
               return <div className="admin-category-row" key={category.id}>
                 <div className="admin-category-identity">
-                  <div className="admin-category-photo-preview">{category.image_url ? <img src={category.image_url} alt={`${category.name_en} category`} /> : <span>＋</span>}</div>
+                  <div className="admin-category-photo-preview" style={{ position: "relative", display: "block", flex: "0 0 52px", width: 52, minWidth: 52, maxWidth: 52, height: 44, minHeight: 44, maxHeight: 44, overflow: "hidden", borderRadius: 7, contain: "strict" }}>{category.image_url ? <img src={category.image_url} alt={`${category.name_en} category`} style={{ position: "absolute", inset: 0, display: "block", width: 52, minWidth: 52, maxWidth: 52, height: 44, minHeight: 44, maxHeight: 44, objectFit: "cover" }} /> : <span style={{ width: "100%", height: "100%", display: "grid", placeItems: "center" }}>＋</span>}</div>
                   <span><b>{category.name_en}</b><small>{category.name_ar} · {productCount} product(s)</small></span>
                 </div>
                 <div className="admin-category-actions">
