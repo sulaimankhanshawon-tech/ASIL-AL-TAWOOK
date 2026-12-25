@@ -82,13 +82,24 @@ export default function MenuExperience() {
       supabase.from("menu_items").select("id,category_id,name_en,name_ar,description_en,description_ar,price_sar,image_url,sort_order").eq("is_available",true).order("sort_order"),
       supabase.from("restaurant_branding").select("restaurant_name_en,restaurant_name_ar,logo_url,maps_url,review_url").eq("id",true).maybeSingle(),
       supabase.from("restaurant_marketing_offers").select("id,menu_item_id,discount_scope,discount_percent,title_en,title_ar,description_en,description_ar,discount_label,image_url,starts_at,ends_at").eq("is_published",true).lte("starts_at",new Date().toISOString()).order("starts_at",{ascending:false}),
-      supabase.from("restaurant_extra_groups").select("id,title_en,title_ar,scope,menu_item_id,selection_mode,min_select,max_select,is_active,sort_order,restaurant_extra_options(id,group_id,name_en,name_ar,price_sar,is_active,sort_order)").eq("is_active",true).order("sort_order")
-    ]).then(([cats, menu, branding, activeOffers, extrasResult]) => {
+      supabase.from("restaurant_extra_groups").select("id,title_en,title_ar,scope,menu_item_id,selection_mode,min_select,max_select,is_active,sort_order").eq("is_active",true).order("sort_order"),
+      supabase.from("restaurant_extra_options").select("id,group_id,name_en,name_ar,price_sar,is_active,sort_order").eq("is_active",true).order("sort_order")
+    ]).then(([cats, menu, branding, activeOffers, groupsResult, optionsResult]) => {
       if (cats.error || menu.error) setError("load");
       else { setCategories(cats.data || []); setItems(menu.data || []); }
       if (activeOffers.data) setOffers((activeOffers.data as MenuOffer[]).filter(offer=>!offer.ends_at || new Date(offer.ends_at)>new Date()));
-      if (extrasResult.data) setExtraGroups((extrasResult.data as unknown as (ExtraGroup & {restaurant_extra_options:ExtraOption[]})[]).map(g=>({...g,options:(g.restaurant_extra_options||[]).filter(o=>o.is_active)})));
+      if (!groupsResult.error && !optionsResult.error) {
+        const activeOptions = optionsResult.data || [];
+        setExtraGroups((groupsResult.data || []).map(group=>({...group,options:activeOptions.filter(option=>option.group_id===group.id)})) as ExtraGroup[]);
+      } else {
+        console.error("Could not load menu extras", groupsResult.error || optionsResult.error);
+        setExtraGroups([]);
+      }
       if (branding.data) setRestaurantBrand({nameEn:branding.data.restaurant_name_en || "ASIL AL TAWOOK",nameAr:branding.data.restaurant_name_ar || "أصيل الطاووق",logoUrl:branding.data.logo_url || null,reviewUrl:branding.data.review_url || branding.data.maps_url || "https://maps.app.goo.gl/XCGkHxkyYXeAD3Fe6"});
+      setLoading(false);
+    }).catch(loadError => {
+      console.error("Could not load customer menu", loadError);
+      setError("load");
       setLoading(false);
     });
   }, []);
