@@ -20,7 +20,6 @@ export default function SalesReportPage() {
   const [orders,setOrders]=useState<Order[]>([]);
   const [items,setItems]=useState<Item[]>([]);
   const [extras,setExtras]=useState<ExtraSale[]>([]);
-  const [extras,setExtras]=useState<ExtraSale[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [ready,setReady]=useState(false);
