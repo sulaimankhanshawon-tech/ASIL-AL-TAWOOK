@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import "./admin.css";
 
-type Category = { id: string; name_en: string; name_ar: string; sort_order: number; is_active: boolean };
+type Category = { id: string; name_en: string; name_ar: string; image_url: string | null; sort_order: number; is_active: boolean };
 type Item = { id: string; category_id: string | null; name_en: string; name_ar: string; description_en: string; description_ar: string; price_sar: number; image_url: string | null; is_available: boolean; sort_order: number };
 
 const blankItem = { category_id: "", name_en: "", name_ar: "", description_en: "", description_ar: "", price_sar: "0", image_url: "", is_available: false, sort_order: "0" };
@@ -29,6 +29,7 @@ export default function AdminDashboardPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [categoryUploadingId, setCategoryUploadingId] = useState<string | null>(null);
 
   async function load() {
     if (!supabase) { setError("Supabase environment variables are missing."); return; }
@@ -84,6 +85,32 @@ export default function AdminDashboardPage() {
     const { data } = supabase.storage.from("menu-photos").getPublicUrl(path);
     setDraft(current => ({ ...current, image_url: data.publicUrl }));
     setUploading(false); setMessage("Photo uploaded. Save the product to publish the image.");
+  }
+
+  async function uploadCategoryPhoto(category: Category, file?: File) {
+    if (!supabase || !file) return;
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) { setError("Choose a JPG, PNG or WebP image."); return; }
+    if (file.size > 5 * 1024 * 1024) { setError("Image must be 5 MB or smaller."); return; }
+    setCategoryUploadingId(category.id); setError(""); setMessage("");
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+    const path = `categories/${category.id}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("menu-photos").upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
+    if (uploadError) { setCategoryUploadingId(null); setError(`Category photo upload failed: ${uploadError.message}`); return; }
+    const { data } = supabase.storage.from("menu-photos").getPublicUrl(path);
+    const { error: updateError } = await supabase.from("menu_categories").update({ image_url: data.publicUrl }).eq("id", category.id);
+    setCategoryUploadingId(null);
+    if (updateError) { setError(`Photo uploaded, but category could not be updated: ${updateError.message}`); return; }
+    setMessage(`Photo saved for ${category.name_en}.`); await load();
+  }
+
+  async function removeCategoryPhoto(category: Category) {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    const { error: updateError } = await supabase.from("menu_categories").update({ image_url: null }).eq("id", category.id);
+    setBusy(false);
+    if (updateError) { setError(updateError.message); return; }
+    setMessage(`Photo removed from ${category.name_en}.`); await load();
   }
 
   async function saveItem(event: FormEvent) {
@@ -222,8 +249,18 @@ export default function AdminDashboardPage() {
             <div className="admin-category-list"><h4>{tx.existing}</h4>{categories.map(category => {
               const productCount = items.filter(item => item.category_id === category.id).length;
               return <div className="admin-category-row" key={category.id}>
-                <span><b>{category.name_en}</b><small>{category.name_ar} · {productCount} product(s)</small></span>
-                <button type="button" className="admin-text-button admin-danger-button" disabled={busy || productCount > 0} title={productCount > 0 ? "Move or delete products first" : "Delete empty category"} onClick={() => deleteCategory(category)}>Delete</button>
+                <div className="admin-category-identity">
+                  <div className="admin-category-photo-preview">{category.image_url ? <img src={category.image_url} alt={`${category.name_en} category`} /> : <span>＋</span>}</div>
+                  <span><b>{category.name_en}</b><small>{category.name_ar} · {productCount} product(s)</small></span>
+                </div>
+                <div className="admin-category-actions">
+                  <label className="admin-category-upload" aria-disabled={busy || categoryUploadingId === category.id}>
+                    {categoryUploadingId === category.id ? "Uploading…" : category.image_url ? "Change photo" : "Upload photo"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || categoryUploadingId !== null} onChange={e => { uploadCategoryPhoto(category, e.target.files?.[0]); e.currentTarget.value = ""; }} />
+                  </label>
+                  {category.image_url && <button type="button" className="admin-text-button" disabled={busy || categoryUploadingId !== null} onClick={() => removeCategoryPhoto(category)}>Remove photo</button>}
+                  <button type="button" className="admin-text-button admin-danger-button" disabled={busy || categoryUploadingId !== null || productCount > 0} title={productCount > 0 ? "Move or delete products first" : "Delete empty category"} onClick={() => deleteCategory(category)}>Delete</button>
+                </div>
               </div>;
             })}</div>
           </div>
