@@ -14,7 +14,7 @@ type ActiveOrder = {
 
 export default function WaiterDashboardPage() {
   const [rtl, setRtl] = useState(false);
-  const [pin, setPin] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
   const [pinInput, setPinInput] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [checkingPin, setCheckingPin] = useState(false);
@@ -40,7 +40,7 @@ export default function WaiterDashboardPage() {
     activeOrders:"الطلبات النشطة", refresh:"تحديث", loading:"جارٍ تحميل الطلبات…", noOrders:"لا توجد طلبات نشطة.", order:"الطلب", ready:"جاهز", preparing:"قيد التحضير",
     received:"مستلم", accepted:"مقبول", served:"تم التقديم", requestBill:"طلب الفاتورة", billRequested:"تم طلب الفاتورة", markServed:"تأكيد تقديم الطلب", addMore:"إضافة أصناف", paid:"مدفوع", unpaid:"بانتظار الدفع",
     allTables:"كل الطاولات", cancel:"إلغاء", sent:"تم إرسال الطلب بنجاح.", updated:"تم تحديث الطلب.", noMenu:"لا توجد أصناف متاحة حاليًا.", status:"الحالة", quantity:"الكمية",
-    open:"فتح طلب", name:"النادل", dashboard:"لوحة الإدارة", phone:"الدخول محمي برمز PIN", kitchen:"المطبخ"
+    open:"فتح طلب", name:"النادل", dashboard:"تسجيل الخروج", phone:"الدخول محمي برمز PIN", kitchen:"المطبخ"
   } : {
     title:"Waiter Dashboard", intro:"Manage every table and order from your phone.", tables:"Tables", available:"Available", occupied:"Occupied", attention:"Ready to serve",
     newOrder:"New order", table:"Table number", customer:"Customer name (optional)", notes:"Kitchen notes (optional)", menu:"Menu", add:"Add",
@@ -48,14 +48,14 @@ export default function WaiterDashboardPage() {
     activeOrders:"Active orders", refresh:"Refresh", loading:"Loading orders…", noOrders:"No active table orders.", order:"Order", ready:"Ready", preparing:"Preparing",
     received:"Received", accepted:"Accepted", served:"Served", requestBill:"Request bill", billRequested:"Bill requested", markServed:"Confirm order served", addMore:"Add items", paid:"Paid", unpaid:"Awaiting payment",
     allTables:"All tables", cancel:"Cancel", sent:"Order sent successfully.", updated:"Order updated.", noMenu:"No available menu items right now.", status:"Status",
-    quantity:"Quantity", open:"Open order", name:"Waiter", dashboard:"Admin dashboard", phone:"PIN protected access", kitchen:"Kitchen"
+    quantity:"Quantity", open:"Open order", name:"Waiter", dashboard:"Sign out", phone:"PIN protected access", kitchen:"Kitchen"
   };
 
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase connection is unavailable."); setLoading(false); return; }
     const [menuResult, orderResult, tableResult] = await Promise.all([
       supabase.from("menu_items").select("id,name_en,name_ar,price_sar,image_url").eq("is_available", true).order("sort_order").order("name_en"),
-      supabase.rpc("waiter_get_active_orders", { p_pin: pin }),
+      supabase.rpc("staff_waiter_get_orders", { p_token: sessionToken }),
       supabase.from("restaurant_table_settings").select("table_count").eq("id", true).maybeSingle()
     ]);
     if (menuResult.error || orderResult.error || tableResult.error) {
@@ -69,7 +69,7 @@ export default function WaiterDashboardPage() {
     setTable(current => Number(current) > configuredCount ? "1" : current);
     setError("");
     setLoading(false);
-  }, [pin]);
+  }, [sessionToken]);
 
   useEffect(() => {
     if (!unlocked) return;
@@ -109,8 +109,8 @@ export default function WaiterDashboardPage() {
     setBusy(true); setError(""); setMessage("");
     const items = cart.map(line => ({ menu_item_id: line.item.id, quantity: line.quantity }));
     const result = targetOrder
-      ? await supabase.rpc("waiter_add_items", { p_order_id: targetOrder.id, p_items: items, p_pin: pin })
-      : await supabase.rpc("waiter_create_order", { p_table_number: table, p_items: items, p_customer_name: customerName, p_notes: notes, p_pin: pin });
+      ? await supabase.rpc("staff_waiter_add_items", { p_token: sessionToken, p_order_id: targetOrder.id, p_items: items })
+      : await supabase.rpc("staff_waiter_create_order", { p_token: sessionToken, p_table_number: table, p_items: items, p_customer_name: customerName, p_notes: notes });
     setBusy(false);
     if (result.error) { setError(result.error.message); return; }
     setMessage(targetOrder ? tx.updated : tx.sent);
@@ -120,7 +120,7 @@ export default function WaiterDashboardPage() {
   async function markServed(order: ActiveOrder) {
     if (!supabase || busyOrder) return;
     setBusyOrder(order.id); setError(""); setMessage("");
-    const { error: actionError } = await supabase.rpc("waiter_mark_order_served", { p_order_id: order.id, p_pin: pin });
+    const { error: actionError } = await supabase.rpc("staff_waiter_mark_served", { p_token: sessionToken, p_order_id: order.id });
     setBusyOrder("");
     if (actionError) { setError(actionError.message); return; }
     setMessage(tx.served); await load();
@@ -128,7 +128,7 @@ export default function WaiterDashboardPage() {
   async function requestBill(order: ActiveOrder) {
     if (!supabase || busyOrder || order.bill_requested_at) return;
     setBusyOrder(order.id); setError(""); setMessage("");
-    const { error: billError } = await supabase.rpc("waiter_request_bill", { p_order_id: order.id, p_pin: pin });
+    const { error: billError } = await supabase.rpc("staff_waiter_request_bill", { p_token: sessionToken, p_order_id: order.id });
     setBusyOrder("");
     if (billError) { setError(billError.message); return; }
     setMessage(tx.billRequested); await load();
@@ -137,10 +137,10 @@ export default function WaiterDashboardPage() {
   async function unlockDashboard() {
     if (!supabase || !/^\d{4}$/.test(pinInput) || checkingPin) return;
     setCheckingPin(true); setError("");
-    const { data, error: pinError } = await supabase.rpc("waiter_check_pin", { p_pin: pinInput });
+    const { data, error: pinError } = await supabase.rpc("staff_open_session", { p_role: "waiter", p_pin: pinInput });
     setCheckingPin(false);
-    if (pinError || data !== true) { setError(pinError?.message || "Incorrect PIN. Please try again."); return; }
-    setPin(pinInput); setUnlocked(true); setPinInput("");
+    if (pinError || !Array.isArray(data) || !data[0]?.session_token) { setError(pinError?.message || "Incorrect PIN. Please try again."); return; }
+    setSessionToken(data[0].session_token); setUnlocked(true); setPinInput("");
   }
 
   const statusText = (status: string) => status === "ready" ? tx.ready : status === "preparing" ? tx.preparing : status === "accepted" ? tx.accepted : tx.received;
@@ -151,7 +151,7 @@ export default function WaiterDashboardPage() {
     <header className="admin-topbar waiter-topbar">
       <a className="admin-logo" href="/">A<span>.</span></a>
       <div><b>ASIL AL TAWOOK</b><small>{tx.title} · {tx.phone}</small></div>
-      <a className="admin-outline admin-link-button" href="/admin">{tx.dashboard}</a>
+      <button className="admin-outline" onClick={async () => { if (supabase && sessionToken) await supabase.rpc("staff_close_session", { p_token: sessionToken }); setSessionToken(""); setUnlocked(false); setOrders([]); }}>{tx.dashboard}</button>
       <button className="admin-outline admin-language-toggle" onClick={() => { const next = !rtl; setRtl(next); window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); }}>{rtl ? "English" : "العربية"}</button>
     </header>
 
