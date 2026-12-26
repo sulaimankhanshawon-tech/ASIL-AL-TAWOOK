@@ -830,3 +830,10 @@ footer{background:var(--forest);color:var(--cream)}
   .ordering .cart-panel{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
   .ordering .cart-panel>.place-order{min-height:56px;font-size:16px}
 }
+
+
+/* Category photos use real image elements so legacy button background rules cannot hide them */
+.ordering .category-tabs .category-photo-card{position:relative!important;isolation:isolate;}
+.ordering .category-tabs .category-photo-image{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:inherit;}
+.ordering .category-tabs .category-photo-shade{position:absolute!important;inset:0!important;z-index:1!important;display:block!important;background:linear-gradient(0deg,rgba(8,24,15,.82),rgba(8,24,15,.06))!important;pointer-events:none;}
+.ordering .category-tabs .category-photo-card>span:last-child{position:relative!important;z-index:2!important;color:#fff!important;text-shadow:0 1px 5px rgba(0,0,0,.85)!important;}
