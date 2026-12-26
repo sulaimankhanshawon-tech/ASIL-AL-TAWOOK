@@ -5,7 +5,7 @@ import {supabase} from "@/lib/supabase";
 import "../../admin/admin.css";
 type Extra={id:string;extra_name_en:string;quantity:number};
 type Item={id:string;item_name_en:string;item_name_ar:string;quantity:number;extras:Extra[]};
-type Order={id:string;order_number:number;order_type:string;table_number:string|null;customer_name:string|null;customer_phone:string;notes:string;status:string;total_sar:number;created_at:string;items:Item[]};
+type Order={id:string;order_number:number;order_type:string;table_number:string|null;customer_name:string|null;notes:string;status:string;total_sar:number;created_at:string;items:Item[]};
 const stages=[{key:"received",next:"accepted",label:"Accept order"},{key:"accepted",next:"preparing",label:"Start preparing"},{key:"preparing",next:"ready",label:"Mark ready"},{key:"ready",next:"completed",label:"Complete order"}];
 export default function StaffKitchenPage(){
  const [pin,setPin]=useState("");const [token,setToken]=useState("");const [orders,setOrders]=useState<Order[]>([]);
@@ -21,7 +21,7 @@ export default function StaffKitchenPage(){
  {error&&<p className="kitchen-error">{error}</p>}{loading&&<p className="kitchen-loading">Refreshing orders…</p>}
  <section className="kitchen-board">{stages.map(stage=>{const list=orders.filter(o=>o.status===stage.key);return <section className="kitchen-lane" key={stage.key}><header className="kitchen-lane-head"><h2>{stage.key==="received"?"New orders":stage.key[0].toUpperCase()+stage.key.slice(1)}</h2><span>{list.length}</span></header>{list.length===0?<p className="kitchen-empty">No orders here</p>:list.map(o=><article className="kitchen-order" key={o.id}>
  <div className="kitchen-order-top"><div><div className="kitchen-order-number">#{o.order_number}</div><div className="kitchen-order-type">{o.order_type==="dine_in"?"Dine in · Table "+(o.table_number||"—"):"Pickup"}</div></div><time className="kitchen-order-time">{new Date(o.created_at).toLocaleTimeString()}</time></div>
- <p className="kitchen-customer">{o.customer_name||"Customer"} · {o.customer_phone}</p><div className="kitchen-items">{o.items.map(i=><div className="kitchen-item" key={i.id}><span className="kitchen-qty">×{i.quantity}</span><span className="kitchen-item-names"><b>{i.item_name_en}</b><small dir="rtl">{i.item_name_ar}</small>{i.extras?.map(x=><small className="kitchen-extra" key={x.id}>↳ {x.extra_name_en} ×{x.quantity}</small>)}</span></div>)}</div>
+ <p className="kitchen-customer">{o.customer_name||"Customer"}</p><div className="kitchen-items">{o.items.map(i=><div className="kitchen-item" key={i.id}><span className="kitchen-qty">×{i.quantity}</span><span className="kitchen-item-names"><b>{i.item_name_en}</b><small dir="rtl">{i.item_name_ar}</small>{i.extras?.map(x=><small className="kitchen-extra" key={x.id}>↳ {x.extra_name_en} ×{x.quantity}</small>)}</span></div>)}</div>
  {o.notes&&<p className="kitchen-note">Note: {o.notes}</p>}<footer className="kitchen-order-footer"><b className="kitchen-total">{Number(o.total_sar).toFixed(2)} SAR</b><button className="admin-primary" disabled={busy===o.id} onClick={()=>void advance(o,stage.next)}>{busy===o.id?"Updating…":stage.label}</button></footer>
  </article>)}</section>})}</section></main>;
 }
