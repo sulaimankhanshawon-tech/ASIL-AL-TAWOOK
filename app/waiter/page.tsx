@@ -72,6 +72,7 @@ export default function WaiterDashboardPage() {
   }, []);
 
   useEffect(() => {
+    if (!unlocked) return;
     void load();
     const timer = window.setInterval(() => { void load(); }, 10000);
     const channel = supabase?.channel("asil-waiter-live")
