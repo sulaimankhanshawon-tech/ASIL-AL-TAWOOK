@@ -79,8 +79,8 @@ export default function QRCodesPage() {
 
   const staffAccess = [
     { role: "waiter" as const, title: "WAITER DASHBOARD", ar: "لوحة النادل", url: `${origin}/waiter`, file: "waiter" },
-    { role: "cashier" as const, title: "CASHIER / POS", ar: "الكاشير", url: `${origin}/admin/cashier?staff=1`, file: "cashier" },
-    { role: "kitchen" as const, title: "KITCHEN DISPLAY", ar: "شاشة المطبخ", url: `${origin}/admin/kitchen?staff=1`, file: "kitchen" },
+    { role: "cashier" as const, title: "CASHIER / POS", ar: "الكاشير", url: `${origin}/staff/cashier`, file: "cashier" },
+    { role: "kitchen" as const, title: "KITCHEN DISPLAY", ar: "شاشة المطبخ", url: `${origin}/staff/kitchen`, file: "kitchen" },
   ];
 
 
