@@ -29,6 +29,7 @@ begin
  return true;
 end $$;
 revoke all on function public.save_staff_push_subscription(text,text,text) from public;
+revoke execute on function public.save_staff_push_subscription(text,text,text) from anon;
 grant execute on function public.save_staff_push_subscription(text,text,text) to authenticated;
 
 create or replace function public.save_customer_push_subscription(p_order_number bigint,p_customer_phone text,p_endpoint text,p_p256dh text,p_auth text)
@@ -58,4 +59,5 @@ begin
  return true;
 end $$;
 revoke all on function public.remove_staff_push_subscription(text) from public;
+revoke execute on function public.remove_staff_push_subscription(text) from anon;
 grant execute on function public.remove_staff_push_subscription(text) to authenticated;
