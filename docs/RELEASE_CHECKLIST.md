@@ -1,8 +1,10 @@
 # Release Checklist — ASIL AL TAWOOK
 
 ## Repository and build
+- [x] Add release manifest and deployment/database/storage recovery guide.
+- [x] Confirm source package excludes secrets and live customer data by policy.
 - [ ] Confirm main branch commit and clean source tree.
-- [ ] Run npm install using a lockfile and record dependency versions.
+- [ ] Generate and commit `package-lock.json` with Node.js 20+ / npm; currently no lockfile is tracked.
 - [ ] Run npm run typecheck.
 - [ ] Run npm run build.
 - [ ] Confirm Vercel completed successfully for the exact release commit.
@@ -42,4 +44,5 @@
 - [ ] README and deployment instructions.
 - [ ] Master prompt and release manifest.
 - [ ] Exclude node_modules, .next, .vercel, local env files, credentials, customer data and production DB dumps.
-- [ ] Verify archive can be opened and source tree is complete.
+- [ ] Download and open the GitHub source ZIP; confirm source tree and docs are present.
+- [ ] Separately create and verify encrypted database and storage backups.
