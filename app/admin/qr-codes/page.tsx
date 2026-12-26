@@ -25,6 +25,9 @@ export default function QRCodesPage() {
   const [tableMessage, setTableMessage] = useState("");
   const [origin, setOrigin] = useState("https://asil-al-tawook.vercel.app");
   const [brand, setBrand] = useState<Brand>(defaultBrand);
+  const [waiterPin, setWaiterPin] = useState("");
+  const [savingWaiterPin, setSavingWaiterPin] = useState(false);
+  const [waiterPinMessage, setWaiterPinMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -60,6 +63,17 @@ export default function QRCodesPage() {
     const { error } = await supabase.from("restaurant_table_settings").upsert({ id: true, table_count: count, updated_at: new Date().toISOString() }, { onConflict: "id" });
     setSavingTables(false);
     setTableMessage(error ? `Could not save: ${error.message}` : `Saved. ${count} table${count === 1 ? "" : "s"} will appear on the waiter dashboard.`);
+  }
+
+  async function createWaiterPin() {
+    if (!supabase || savingWaiterPin) return;
+    const nextPin = String(Math.floor(1000 + Math.random() * 9000));
+    setSavingWaiterPin(true); setWaiterPinMessage("");
+    const { error } = await supabase.rpc("admin_set_waiter_pin", { p_pin: nextPin });
+    setSavingWaiterPin(false);
+    if (error) { setWaiterPinMessage("Could not create PIN: " + error.message); return; }
+    setWaiterPin(nextPin);
+    setWaiterPinMessage("New waiter PIN saved. Share it privately with authorised staff; it is shown only here.");
   }
 
   const waiterUrl = `${origin}/waiter`;
@@ -167,17 +181,26 @@ export default function QRCodesPage() {
         <div className="qr-card-rule"/>
         <div className="qr-table-label"><span>WAITER DASHBOARD</span><b dir="rtl">لوحة النادل</b></div>
         <div className="qr-image-frame"><img src={waiterQrImage} alt="Waiter dashboard QR code"/></div>
+        <div style={{width:"100%",display:"grid",gap:8,margin:"8px 0",position:"relative",zIndex:2}}>
+          <button className="admin-primary" disabled={savingWaiterPin} onClick={() => void createWaiterPin()}>{savingWaiterPin ? "Creating…" : waiterPin ? "Create new 4-digit PIN" : "Create 4-digit waiter PIN"}</button>
+          {waiterPin && <div style={{padding:12,background:"#fff",border:"1px solid #D4AF37",borderRadius:8}}>
+            <small style={{display:"block",color:"#17452F",fontWeight:700}}>WAITER PIN — SHARE PRIVATELY</small>
+            <strong style={{fontSize:30,letterSpacing:8,color:"#17452F"}}>{waiterPin}</strong>
+            <button className="admin-outline" style={{display:"block",margin:"8px auto 0"}} onClick={() => void navigator.clipboard?.writeText(waiterPin)}>Copy PIN</button>
+          </div>}
+          {waiterPinMessage && <small style={{color:"#17452F"}}>{waiterPinMessage}</small>}
+        </div>
         <div className="qr-instruction"><strong>SCAN TO OPEN WAITER DASHBOARD</strong><b dir="rtl">امسح للدخول إلى لوحة النادل</b></div>
         <div className="qr-waiter-actions">
           <a className="admin-primary" href={waiterQrImage} download="asil-al-tawook-waiter-qr.png" target="_blank" rel="noreferrer">Open / save QR</a>
           <button className="admin-outline" onClick={() => void shareWaiterAccess()}>Share access</button>
         </div>
         <a href={waiterUrl}>{waiterUrl}</a>
-        <small className="qr-access-warning">Anyone with this QR can open waiter controls. Share only with restaurant staff.</small>
+        <small className="qr-access-warning">A valid 4-digit PIN is required after scanning. Share the PIN privately with authorised staff.</small>
       </article>
     </section>
 
-    <p className="qr-footnote">Place each table card on its matching table. The QR code is reusable and contains the menu link and table number only; customers enter their own details when ordering. The waiter QR opens the staff dashboard directly without login or a token; share it only with waiters.</p>
+    <p className="qr-footnote">Place each table card on its matching table. The QR code is reusable and contains the menu link and table number only; customers enter their own details when ordering. The waiter QR opens a PIN-protected staff dashboard. Share the 4-digit PIN privately with authorised waiters.</p>
 
     <style jsx global>{`
       .qr-admin-page{--qr-green:#17452F;--qr-cream:#F4F0E6;--qr-gold:#D4AF37}
