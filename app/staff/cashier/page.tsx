@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {FormEvent,useCallback,useEffect,useState} from "react";
 import {supabase} from "@/lib/supabase";
 import "../../admin/admin.css";
 type Extra={id:string;extra_name_en:string;quantity:number;line_total_sar:number};
@@ -9,7 +9,7 @@ export default function StaffCashierPage(){
  const [pin,setPin]=useState("");const [token,setToken]=useState("");const [orders,setOrders]=useState<Order[]>([]);
  const [filter,setFilter]=useState("unpaid");const [error,setError]=useState("");const [loading,setLoading]=useState(false);const [busy,setBusy]=useState("");
  const load=useCallback(async(t:string)=>{if(!supabase)return;setLoading(true);const {data,error}=await supabase.rpc("staff_cashier_get_orders",{p_token:t});setLoading(false);if(error){setError(error.message);return;}setOrders((data||[]) as Order[]);setError("");},[]);
- async function unlock(e:React.FormEvent){e.preventDefault();if(!supabase||!/^\d{4}$/.test(pin))return;setError("");const {data,error}=await supabase.rpc("staff_open_session",{p_role:"cashier",p_pin:pin});if(error||!Array.isArray(data)||!data[0]?.session_token){setError(error?.message||"Incorrect PIN or access locked.");return;}const t=data[0].session_token;setToken(t);setPin("");await load(t);}
+ async function unlock(e:FormEvent){e.preventDefault();if(!supabase||!/^\d{4}$/.test(pin))return;setError("");const {data,error}=await supabase.rpc("staff_open_session",{p_role:"cashier",p_pin:pin});if(error||!Array.isArray(data)||!data[0]?.session_token){setError(error?.message||"Incorrect PIN or access locked.");return;}const t=data[0].session_token;setToken(t);setPin("");await load(t);}
  useEffect(()=>{if(!token)return;const timer=window.setInterval(()=>void load(token),12000);return()=>window.clearInterval(timer);},[token,load]);
  async function pay(o:Order){if(!supabase||!window.confirm("Confirm that the payment has been received for order #"+o.order_number+"?"))return;setBusy(o.id);const {error}=await supabase.rpc("staff_cashier_confirm_payment",{p_token:token,p_order_id:o.id});setBusy("");if(error){setError(error.message);return;}await load(token);}
  async function logout(){if(supabase&&token)await supabase.rpc("staff_close_session",{p_token:token});setToken("");setOrders([]);}
