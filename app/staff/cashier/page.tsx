@@ -1,5 +1,6 @@
 "use client";
-import {FormEvent,useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useState} from "react";
+import type {FormEvent} from "react";
 import {supabase} from "@/lib/supabase";
 import "../../admin/admin.css";
 type Extra={id:string;extra_name_en:string;quantity:number;line_total_sar:number};
