@@ -40,7 +40,7 @@ export default function WaiterDashboardPage() {
     activeOrders:"الطلبات النشطة", refresh:"تحديث", loading:"جارٍ تحميل الطلبات…", noOrders:"لا توجد طلبات نشطة.", order:"الطلب", ready:"جاهز", preparing:"قيد التحضير",
     received:"مستلم", accepted:"مقبول", served:"تم التقديم", requestBill:"طلب الفاتورة", billRequested:"تم طلب الفاتورة", markServed:"تأكيد تقديم الطلب", addMore:"إضافة أصناف", paid:"مدفوع", unpaid:"بانتظار الدفع",
     allTables:"كل الطاولات", cancel:"إلغاء", sent:"تم إرسال الطلب بنجاح.", updated:"تم تحديث الطلب.", noMenu:"لا توجد أصناف متاحة حاليًا.", status:"الحالة", quantity:"الكمية",
-    open:"فتح طلب", name:"النادل", dashboard:"لوحة الإدارة", phone:"لا يلزم تسجيل الدخول", kitchen:"المطبخ"
+    open:"فتح طلب", name:"النادل", dashboard:"لوحة الإدارة", phone:"الدخول محمي برمز PIN", kitchen:"المطبخ"
   } : {
     title:"Waiter Dashboard", intro:"Manage every table and order from your phone.", tables:"Tables", available:"Available", occupied:"Occupied", attention:"Ready to serve",
     newOrder:"New order", table:"Table number", customer:"Customer name (optional)", notes:"Kitchen notes (optional)", menu:"Menu", add:"Add",
@@ -48,7 +48,7 @@ export default function WaiterDashboardPage() {
     activeOrders:"Active orders", refresh:"Refresh", loading:"Loading orders…", noOrders:"No active table orders.", order:"Order", ready:"Ready", preparing:"Preparing",
     received:"Received", accepted:"Accepted", served:"Served", requestBill:"Request bill", billRequested:"Bill requested", markServed:"Confirm order served", addMore:"Add items", paid:"Paid", unpaid:"Awaiting payment",
     allTables:"All tables", cancel:"Cancel", sent:"Order sent successfully.", updated:"Order updated.", noMenu:"No available menu items right now.", status:"Status",
-    quantity:"Quantity", open:"Open order", name:"Waiter", dashboard:"Admin dashboard", phone:"No login required", kitchen:"Kitchen"
+    quantity:"Quantity", open:"Open order", name:"Waiter", dashboard:"Admin dashboard", phone:"PIN protected access", kitchen:"Kitchen"
   };
 
   const load = useCallback(async () => {
