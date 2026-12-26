@@ -25,9 +25,9 @@ export default function QRCodesPage() {
   const [tableMessage, setTableMessage] = useState("");
   const [origin, setOrigin] = useState("https://asil-al-tawook.vercel.app");
   const [brand, setBrand] = useState<Brand>(defaultBrand);
-  const [waiterPin, setWaiterPin] = useState("");
-  const [savingWaiterPin, setSavingWaiterPin] = useState(false);
-  const [waiterPinMessage, setWaiterPinMessage] = useState("");
+  const [rolePins, setRolePins] = useState<Record<string,string>>({});
+  const [savingRole, setSavingRole] = useState("");
+  const [roleMessages, setRoleMessages] = useState<Record<string,string>>({});
 
   useEffect(() => {
     let active = true;
@@ -65,38 +65,24 @@ export default function QRCodesPage() {
     setTableMessage(error ? `Could not save: ${error.message}` : `Saved. ${count} table${count === 1 ? "" : "s"} will appear on the waiter dashboard.`);
   }
 
-  async function createWaiterPin() {
-    if (!supabase || savingWaiterPin) return;
+  async function createRolePin(role: "waiter" | "cashier" | "kitchen") {
+    if (!supabase || savingRole) return;
     const nextPin = String(Math.floor(1000 + Math.random() * 9000));
-    setSavingWaiterPin(true); setWaiterPinMessage("");
-    const { error } = await supabase.rpc("admin_set_waiter_pin", { p_pin: nextPin });
-    setSavingWaiterPin(false);
-    if (error) { setWaiterPinMessage("Could not create PIN: " + error.message); return; }
-    setWaiterPin(nextPin);
-    setWaiterPinMessage("New waiter PIN saved. Share it privately with authorised staff; it is shown only here.");
+    setSavingRole(role);
+    setRoleMessages(current => ({ ...current, [role]: "" }));
+    const { error } = await supabase.rpc("admin_set_staff_pin", { p_role: role, p_pin: nextPin });
+    setSavingRole("");
+    if (error) { setRoleMessages(current => ({ ...current, [role]: "Could not create PIN: " + error.message })); return; }
+    setRolePins(current => ({ ...current, [role]: nextPin }));
+    setRoleMessages(current => ({ ...current, [role]: "PIN saved. Share it privately with authorised staff." }));
   }
 
-  const waiterUrl = `${origin}/waiter`;
-  const waiterQrImage = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&margin=12&data=${encodeURIComponent(waiterUrl)}`;
+  const staffAccess = [
+    { role: "waiter" as const, title: "WAITER DASHBOARD", ar: "لوحة النادل", url: `${origin}/waiter`, file: "waiter" },
+    { role: "cashier" as const, title: "CASHIER / POS", ar: "الكاشير", url: `${origin}/admin/cashier?staff=1`, file: "cashier" },
+    { role: "kitchen" as const, title: "KITCHEN DISPLAY", ar: "شاشة المطبخ", url: `${origin}/admin/kitchen?staff=1`, file: "kitchen" },
+  ];
 
-  async function shareWaiterAccess() {
-    try {
-      if (navigator.share) {
-        try {
-          const response = await fetch(waiterQrImage);
-          if (!response.ok) throw new Error("QR image unavailable");
-          const blob = await response.blob();
-          const file = new File([blob], "asil-al-tawook-waiter-qr.png", { type: "image/png" });
-          if (navigator.canShare?.({ files: [file] })) {
-            await navigator.share({ files: [file], title: "ASIL AL TAWOOK Waiter Dashboard", text: waiterUrl });
-            return;
-          }
-        } catch { /* Fall back to sharing the dashboard URL. */ }
-        await navigator.share({ title: "ASIL AL TAWOOK Waiter Dashboard", text: "Waiter dashboard access:", url: waiterUrl });
-      } else if (navigator.clipboard) { await navigator.clipboard.writeText(waiterUrl); window.alert("Waiter dashboard link copied."); }
-      else window.prompt("Copy waiter dashboard link", waiterUrl);
-    } catch { /* Sharing cancelled or unavailable. */ }
-  }
 
   const codes = useMemo(() => [
     ...Array.from({ length: count }, (_, i) => {
@@ -172,35 +158,38 @@ export default function QRCodesPage() {
         </div>
         <div className="qr-card-bottom"><span>FRESHLY PREPARED FOR YOU</span><span>شكراً لزيارتكم</span></div>
       </article>)}
-      <article className="qr-card qr-brand-card waiter-access-qr">
-        <div className="qr-card-topline"><span>STAFF ACCESS</span><span>دخول الموظفين</span></div>
-        <div className="qr-card-brand">
-          {brand.logo_url ? <img className="qr-card-logo" src={brand.logo_url} alt={brand.restaurant_name_en + " logo"}/> : <span className="qr-card-logo-fallback">A<span>.</span></span>}
-          <div><h2>{brand.restaurant_name_en}</h2><p>{brand.restaurant_name_ar}</p></div>
-        </div>
-        <div className="qr-card-rule"/>
-        <div className="qr-table-label"><span>WAITER DASHBOARD</span><b dir="rtl">لوحة النادل</b></div>
-        <div className="qr-image-frame"><img src={waiterQrImage} alt="Waiter dashboard QR code"/></div>
-        <div style={{width:"100%",display:"grid",gap:8,margin:"8px 0",position:"relative",zIndex:2}}>
-          <button className="admin-primary" disabled={savingWaiterPin} onClick={() => void createWaiterPin()}>{savingWaiterPin ? "Creating…" : waiterPin ? "Create new 4-digit PIN" : "Create 4-digit waiter PIN"}</button>
-          {waiterPin && <div style={{padding:12,background:"#fff",border:"1px solid #D4AF37",borderRadius:8}}>
-            <small style={{display:"block",color:"#17452F",fontWeight:700}}>WAITER PIN — SHARE PRIVATELY</small>
-            <strong style={{fontSize:30,letterSpacing:8,color:"#17452F"}}>{waiterPin}</strong>
-            <button className="admin-outline" style={{display:"block",margin:"8px auto 0"}} onClick={() => void navigator.clipboard?.writeText(waiterPin)}>Copy PIN</button>
-          </div>}
-          {waiterPinMessage && <small style={{color:"#17452F"}}>{waiterPinMessage}</small>}
-        </div>
-        <div className="qr-instruction"><strong>SCAN TO OPEN WAITER DASHBOARD</strong><b dir="rtl">امسح للدخول إلى لوحة النادل</b></div>
-        <div className="qr-waiter-actions">
-          <a className="admin-primary" href={waiterQrImage} download="asil-al-tawook-waiter-qr.png" target="_blank" rel="noreferrer">Open / save QR</a>
-          <button className="admin-outline" onClick={() => void shareWaiterAccess()}>Share access</button>
-        </div>
-        <a href={waiterUrl}>{waiterUrl}</a>
-        <small className="qr-access-warning">A valid 4-digit PIN is required after scanning. Share the PIN privately with authorised staff.</small>
-      </article>
+      {staffAccess.map(staff => {
+        const qrImage = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&margin=12&data=${encodeURIComponent(staff.url)}`;
+        return <article className="qr-card qr-brand-card staff-access-qr" key={staff.role}>
+          <div className="qr-card-topline"><span>STAFF ACCESS · {staff.role.toUpperCase()}</span><span>دخول الموظفين</span></div>
+          <div className="qr-card-brand">
+            {brand.logo_url ? <img className="qr-card-logo" src={brand.logo_url} alt={brand.restaurant_name_en + " logo"}/> : <span className="qr-card-logo-fallback">A<span>.</span></span>}
+            <div><h2>{brand.restaurant_name_en}</h2><p>{brand.restaurant_name_ar}</p></div>
+          </div>
+          <div className="qr-card-rule"/>
+          <div className="qr-table-label"><span>{staff.title}</span><b dir="rtl">{staff.ar}</b></div>
+          <div className="qr-image-frame"><img src={qrImage} alt={staff.role + " staff QR code"}/></div>
+          <div style={{width:"100%",display:"grid",gap:8,margin:"8px 0",position:"relative",zIndex:2}}>
+            <button className="admin-primary" disabled={savingRole===staff.role} onClick={() => void createRolePin(staff.role)}>{savingRole===staff.role ? "Creating…" : rolePins[staff.role] ? "Create new 4-digit PIN" : "Create 4-digit PIN"}</button>
+            {rolePins[staff.role] && <div style={{padding:12,background:"#fff",border:"1px solid #D4AF37",borderRadius:8}}>
+              <small style={{display:"block",color:"#17452F",fontWeight:700}}>{staff.role.toUpperCase()} PIN — SHARE PRIVATELY</small>
+              <strong style={{fontSize:30,letterSpacing:8,color:"#17452F"}}>{rolePins[staff.role]}</strong>
+              <button className="admin-outline" style={{display:"block",margin:"8px auto 0"}} onClick={() => void navigator.clipboard?.writeText(rolePins[staff.role])}>Copy PIN</button>
+            </div>}
+            {roleMessages[staff.role] && <small style={{color:"#17452F"}}>{roleMessages[staff.role]}</small>}
+          </div>
+          <div className="qr-instruction"><strong>SCAN TO OPEN {staff.role.toUpperCase()} ACCESS</strong><b dir="rtl">امسح رمز الدخول للموظفين</b></div>
+          <div className="qr-waiter-actions">
+            <a className="admin-primary" href={qrImage} download={`asil-al-tawook-${staff.file}-qr.png`} target="_blank" rel="noreferrer">Open / save QR</a>
+            <button className="admin-outline" onClick={() => void navigator.clipboard?.writeText(staff.url)}>Copy link</button>
+          </div>
+          <a href={staff.url}>{staff.url}</a>
+          <small className="qr-access-warning">Separate four-digit PIN required. Five failed attempts lock this role for 15 minutes. Share the PIN privately.</small>
+        </article>;
+      })}
     </section>
 
-    <p className="qr-footnote">Place each table card on its matching table. The QR code is reusable and contains the menu link and table number only; customers enter their own details when ordering. The waiter QR opens a PIN-protected staff dashboard. Share the 4-digit PIN privately with authorised waiters.</p>
+    <p className="qr-footnote">Place each table card on its matching table. The QR code is reusable and contains the menu link and table number only; customers enter their own details when ordering. Staff access uses separate waiter, cashier and kitchen QR codes and PINs. Share each PIN only with that role’s authorised staff.</p>
 
     <style jsx global>{`
       .qr-admin-page{--qr-green:#17452F;--qr-cream:#F4F0E6;--qr-gold:#D4AF37}
@@ -253,7 +242,7 @@ export default function QRCodesPage() {
         .qr-admin-page .qr-instruction strong{font-size:8pt!important}
         .qr-admin-page .qr-instruction b{font-size:10pt!important}
         .qr-admin-page .qr-card-topline,.qr-admin-page .qr-card-bottom{font-size:5pt!important}
-        .admin-topbar,.admin-welcome,.qr-settings,.qr-footnote,.qr-actions,.qr-admin-page .waiter-access-qr{display:none!important}
+        .admin-topbar,.admin-welcome,.qr-settings,.qr-footnote,.qr-actions,.qr-admin-page .staff-access-qr{display:none!important}
       }
     `}</style>
   </main>;
