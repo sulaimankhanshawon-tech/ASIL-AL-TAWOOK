@@ -104,19 +104,19 @@ export default function SalesReportPage() {
       const table=(headers:string[],rows:string[][],widths:number[])=>{
         ensureSpace(12);
         const drawRow=(cells:string[],header=false)=>{
-          const rowHeight=7;
+          doc.setFont("helvetica",header?"bold":"normal");
+          doc.setFontSize(8);
+          const wrapped=cells.map((cell,index)=>doc.splitTextToSize(String(cell??""),Math.max(8,widths[index]-2)));
+          const lineHeight=3.5;
+          const rowHeight=Math.max(7,...wrapped.map(lines=>Math.max(1,lines.length)*lineHeight+2));
           if(y+rowHeight>pageHeight-13){doc.addPage();y=18;}
           let x=margin;
           if(header){doc.setFillColor(23,69,47);doc.rect(margin,y-4,pageWidth-margin*2,rowHeight,"F");}
-          doc.setFont("helvetica",header?"bold":"normal");
-          doc.setFontSize(8);
-          cells.forEach((cell,index)=>{
-            const max=Math.max(8,widths[index]-2);
-            const lines=doc.splitTextToSize(String(cell??""),max);
-            doc.text(lines[0]||"",x+1,y);
+          wrapped.forEach((lines,index)=>{
+            lines.forEach((line:string,lineIndex:number)=>doc.text(line,x+1,y+lineIndex*lineHeight));
             x+=widths[index];
           });
-          if(!header){doc.setDrawColor(225,220,207);doc.line(margin,y+2,pageWidth-margin,y+2);}
+          if(!header){doc.setDrawColor(225,220,207);doc.line(margin,y+rowHeight-2,pageWidth-margin,y+rowHeight-2);}
           y+=rowHeight;
         };
         drawRow(headers,true);
