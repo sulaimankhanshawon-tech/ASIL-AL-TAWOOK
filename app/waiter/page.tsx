@@ -14,6 +14,10 @@ type ActiveOrder = {
 
 export default function WaiterDashboardPage() {
   const [rtl, setRtl] = useState(false);
+  const [pin, setPin] = useState("");
+  const [pinInput, setPinInput] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
+  const [checkingPin, setCheckingPin] = useState(false);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<ActiveOrder[]>([]);
   const [tableCount, setTableCount] = useState(4);
@@ -51,7 +55,7 @@ export default function WaiterDashboardPage() {
     if (!supabase) { setError("Supabase connection is unavailable."); setLoading(false); return; }
     const [menuResult, orderResult, tableResult] = await Promise.all([
       supabase.from("menu_items").select("id,name_en,name_ar,price_sar,image_url").eq("is_available", true).order("sort_order").order("name_en"),
-      supabase.rpc("waiter_get_active_orders"),
+      supabase.rpc("waiter_get_active_orders", { p_pin: pin }),
       supabase.from("restaurant_table_settings").select("table_count").eq("id", true).maybeSingle()
     ]);
     if (menuResult.error || orderResult.error || tableResult.error) {
@@ -74,7 +78,7 @@ export default function WaiterDashboardPage() {
       .on("postgres_changes", { event: "*", schema: "public", table: "restaurant_orders" }, () => { void load(); })
       .subscribe();
     return () => { window.clearInterval(timer); if (channel) void supabase?.removeChannel(channel); };
-  }, [load]);
+  }, [load, unlocked]);
 
   const tables = useMemo(() => Array.from({ length: tableCount }, (_, i) => String(i + 1)).map(number => {
     const tableOrders = orders.filter(order => order.table_number === number);
@@ -104,8 +108,8 @@ export default function WaiterDashboardPage() {
     setBusy(true); setError(""); setMessage("");
     const items = cart.map(line => ({ menu_item_id: line.item.id, quantity: line.quantity }));
     const result = targetOrder
-      ? await supabase.rpc("waiter_add_items", { p_order_id: targetOrder.id, p_items: items })
-      : await supabase.rpc("waiter_create_order", { p_table_number: table, p_items: items, p_customer_name: customerName, p_notes: notes });
+      ? await supabase.rpc("waiter_add_items", { p_order_id: targetOrder.id, p_items: items, p_pin: pin })
+      : await supabase.rpc("waiter_create_order", { p_table_number: table, p_items: items, p_customer_name: customerName, p_notes: notes, p_pin: pin });
     setBusy(false);
     if (result.error) { setError(result.error.message); return; }
     setMessage(targetOrder ? tx.updated : tx.sent);
@@ -115,7 +119,7 @@ export default function WaiterDashboardPage() {
   async function markServed(order: ActiveOrder) {
     if (!supabase || busyOrder) return;
     setBusyOrder(order.id); setError(""); setMessage("");
-    const { error: actionError } = await supabase.rpc("waiter_mark_order_served", { p_order_id: order.id });
+    const { error: actionError } = await supabase.rpc("waiter_mark_order_served", { p_order_id: order.id, p_pin: pin });
     setBusyOrder("");
     if (actionError) { setError(actionError.message); return; }
     setMessage(tx.served); await load();
@@ -123,13 +127,24 @@ export default function WaiterDashboardPage() {
   async function requestBill(order: ActiveOrder) {
     if (!supabase || busyOrder || order.bill_requested_at) return;
     setBusyOrder(order.id); setError(""); setMessage("");
-    const { error: billError } = await supabase.rpc("waiter_request_bill", { p_order_id: order.id });
+    const { error: billError } = await supabase.rpc("waiter_request_bill", { p_order_id: order.id, p_pin: pin });
     setBusyOrder("");
     if (billError) { setError(billError.message); return; }
     setMessage(tx.billRequested); await load();
   }
 
+  async function unlockDashboard() {
+    if (!supabase || !/^\\d{4}$/.test(pinInput) || checkingPin) return;
+    setCheckingPin(true); setError("");
+    const { data, error: pinError } = await supabase.rpc("waiter_check_pin", { p_pin: pinInput });
+    setCheckingPin(false);
+    if (pinError || data !== true) { setError(pinError?.message || "Incorrect PIN. Please try again."); return; }
+    setPin(pinInput); setUnlocked(true); setPinInput("");
+  }
+
   const statusText = (status: string) => status === "ready" ? tx.ready : status === "preparing" ? tx.preparing : status === "accepted" ? tx.accepted : tx.received;
+
+  if (!unlocked) return <main className="waiter-page" dir="ltr"><section style={{maxWidth:420,margin:"12vh auto",padding:28,background:"#fff",borderRadius:18,textAlign:"center",boxShadow:"0 12px 40px rgba(0,0,0,.10)"}}><div style={{fontSize:28,fontWeight:800,color:"#17452F"}}>ASIL AL TAWOOK</div><h1 style={{color:"#17452F"}}>Waiter Access</h1><p>Enter your 4-digit PIN to continue.</p><form onSubmit={e=>{e.preventDefault();void unlockDashboard();}}><input aria-label="4-digit PIN" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\\D/g,"").slice(0,4))} style={{width:"100%",padding:16,fontSize:26,textAlign:"center",letterSpacing:12,border:"1px solid #b7c9b1",borderRadius:10}}/><button className="admin-primary" disabled={pinInput.length!==4||checkingPin} style={{width:"100%",marginTop:16}}>{checkingPin?"Checking…":"Enter dashboard"}</button></form>{error&&<p className="admin-error">{error}</p>}</section></main>;
 
   return <main className={`waiter-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar waiter-topbar">
