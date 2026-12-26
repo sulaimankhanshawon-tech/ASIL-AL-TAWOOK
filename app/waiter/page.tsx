@@ -135,7 +135,7 @@ export default function WaiterDashboardPage() {
   }
 
   async function unlockDashboard() {
-    if (!supabase || !/^\\d{4}$/.test(pinInput) || checkingPin) return;
+    if (!supabase || !/^\d{4}$/.test(pinInput) || checkingPin) return;
     setCheckingPin(true); setError("");
     const { data, error: pinError } = await supabase.rpc("waiter_check_pin", { p_pin: pinInput });
     setCheckingPin(false);
@@ -145,7 +145,7 @@ export default function WaiterDashboardPage() {
 
   const statusText = (status: string) => status === "ready" ? tx.ready : status === "preparing" ? tx.preparing : status === "accepted" ? tx.accepted : tx.received;
 
-  if (!unlocked) return <main className="waiter-page" dir="ltr"><section style={{maxWidth:420,margin:"12vh auto",padding:28,background:"#fff",borderRadius:18,textAlign:"center",boxShadow:"0 12px 40px rgba(0,0,0,.10)"}}><div style={{fontSize:28,fontWeight:800,color:"#17452F"}}>ASIL AL TAWOOK</div><h1 style={{color:"#17452F"}}>Waiter Access</h1><p>Enter your 4-digit PIN to continue.</p><form onSubmit={e=>{e.preventDefault();void unlockDashboard();}}><input aria-label="4-digit PIN" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\\D/g,"").slice(0,4))} style={{width:"100%",padding:16,fontSize:26,textAlign:"center",letterSpacing:12,border:"1px solid #b7c9b1",borderRadius:10}}/><button className="admin-primary" disabled={pinInput.length!==4||checkingPin} style={{width:"100%",marginTop:16}}>{checkingPin?"Checking…":"Enter dashboard"}</button></form>{error&&<p className="admin-error">{error}</p>}</section></main>;
+  if (!unlocked) return <main className="waiter-page" dir="ltr"><section style={{maxWidth:420,margin:"12vh auto",padding:28,background:"#fff",borderRadius:18,textAlign:"center",boxShadow:"0 12px 40px rgba(0,0,0,.10)"}}><div style={{fontSize:28,fontWeight:800,color:"#17452F"}}>ASIL AL TAWOOK</div><h1 style={{color:"#17452F"}}>Waiter Access</h1><p>Enter your 4-digit PIN to continue.</p><form onSubmit={e=>{e.preventDefault();void unlockDashboard();}}><input aria-label="4-digit PIN" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\D/g,"").slice(0,4))} style={{width:"100%",padding:16,fontSize:26,textAlign:"center",letterSpacing:12,border:"1px solid #b7c9b1",borderRadius:10}}/><button className="admin-primary" disabled={pinInput.length!==4||checkingPin} style={{width:"100%",marginTop:16}}>{checkingPin?"Checking…":"Enter dashboard"}</button></form>{error&&<p className="admin-error">{error}</p>}</section></main>;
 
   return <main className={`waiter-page${rtl ? " admin-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
     <header className="admin-topbar waiter-topbar">
