@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Users, MessageCircle, ShoppingBag, RefreshCw } from "lucide-react";
+import { Search, Users, MessageCircle, ShoppingBag, RefreshCw, UserPlus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import "../admin.css";
 
@@ -35,6 +35,11 @@ export default function AdminCustomersPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "opted-in" | "not-opted-in">("all");
   const [rtl, setRtl] = useState(false);
+  const [manualPhone, setManualPhone] = useState("");
+  const [manualName, setManualName] = useState("");
+  const [manualConsent, setManualConsent] = useState(false);
+  const [manualSaving, setManualSaving] = useState(false);
+  const [manualMessage, setManualMessage] = useState("");
   useEffect(() => { setRtl(typeof window !== "undefined" && window.localStorage.getItem("asil-admin-language") === "ar"); }, []);
   const toggleLanguage = () => setRtl(current => { const next = !current; window.localStorage.setItem("asil-admin-language", next ? "ar" : "en"); return next; });
 
@@ -80,6 +85,28 @@ export default function AdminCustomersPage() {
     return matchesFilter && matchesSearch;
   }), [customers, filter, search]);
 
+  async function addManualCustomer(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || manualSaving) return;
+    setManualSaving(true);
+    setManualMessage("");
+    const { error: addError } = await supabase.rpc("admin_add_customer_marketing_contact", {
+      p_phone: manualPhone,
+      p_customer_name: manualName.trim() || null,
+      p_whatsapp_consent: manualConsent,
+    });
+    if (addError) {
+      setManualMessage(addError.message);
+    } else {
+      setManualMessage(rtl ? "تمت إضافة جهة الاتصال بنجاح." : "Customer contact added successfully.");
+      setManualPhone("");
+      setManualName("");
+      setManualConsent(false);
+      await load();
+    }
+    setManualSaving(false);
+  }
+
   const optedIn = customers.filter(c => c.whatsapp_marketing_opt_in).length;
   const totalOrders = customers.reduce((sum, c) => sum + Number(c.total_orders || 0), 0);
 
@@ -100,6 +127,18 @@ export default function AdminCustomersPage() {
       <article><span>{rtl ? "الموافقون على واتساب" : "WhatsApp opted in"}</span><b>{optedIn}</b><small>{rtl ? "يمكنهم استقبال الرسائل الترويجية" : "May receive promotional messages"}</small></article>
       <article><span>{rtl ? "غير الموافقين" : "Not opted in"}</span><b>{customers.length - optedIn}</b><small>{rtl ? "لا ترسل لهم رسائل تسويقية" : "Do not send marketing messages"}</small></article>
       <article><span>{rtl ? "إجمالي الطلبات" : "Total orders"}</span><b>{totalOrders}</b><small>{rtl ? "الطلبات المرتبطة بهؤلاء العملاء" : "Orders linked to these customers"}</small></article>
+    </section>
+
+    <section className="customer-manual-entry">
+      <div className="customer-manual-title"><div><p className="admin-kicker">{rtl ? "إضافة يدوية" : "MANUAL ENTRY"}</p><h2>{rtl ? "إضافة عميل" : "Add customer contact"}</h2></div><UserPlus size={22}/></div>
+      <form onSubmit={addManualCustomer} className="customer-manual-form">
+        <label>{rtl ? "رقم الهاتف" : "Phone number"}<input type="tel" inputMode="tel" autoComplete="tel" required value={manualPhone} onChange={e=>setManualPhone(e.target.value)} placeholder="05XXXXXXXX or +9665XXXXXXXX"/></label>
+        <label>{rtl ? "اسم العميل (اختياري)" : "Customer name (optional)"}<input type="text" value={manualName} onChange={e=>setManualName(e.target.value)} placeholder={rtl ? "اسم العميل" : "Customer name"}/></label>
+        <label className="customer-manual-consent"><input type="checkbox" checked={manualConsent} onChange={e=>setManualConsent(e.target.checked)}/><span>{rtl ? "أكد العميل موافقته الصريحة على رسائل واتساب التسويقية" : "Customer has explicitly agreed to receive WhatsApp marketing messages"}</span></label>
+        <button type="submit" className="admin-primary" disabled={manualSaving || !manualPhone.trim()}><UserPlus size={15}/>{manualSaving ? (rtl ? "جارٍ الإضافة…" : "Adding…") : (rtl ? "إضافة جهة الاتصال" : "Add contact")}</button>
+      </form>
+      {manualMessage && <p className="customer-manual-message">{manualMessage}</p>}
+      <small>{rtl ? "لن تتم إضافة العميل إلى التسويق عبر واتساب إلا عند تحديد الموافقة الصريحة." : "WhatsApp marketing stays disabled unless you confirm the customer's explicit consent. Existing order totals and consent are preserved when a number already exists."}</small>
     </section>
 
     <section className="customer-database-panel">
