@@ -576,3 +576,20 @@
   object-fit:cover!important;
   object-position:center!important;
 }
+
+
+/* Manual customer contact entry */
+.customer-manual-entry{margin:0 5% 18px;padding:20px 22px;background:#fffdf8;border:1px solid #e2ddcf}
+.customer-manual-title{display:flex;align-items:center;justify-content:space-between;color:#A66F45}
+.customer-manual-title .admin-kicker{margin:0 0 4px}
+.customer-manual-title h2{margin:0 0 14px;color:#17452F;font:500 23px 'Playfair Display',serif}
+.customer-manual-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.customer-manual-form>label:not(.customer-manual-consent){display:grid;gap:6px;color:#526455;font-size:11px;font-weight:700}
+.customer-manual-form input:not([type=checkbox]){width:100%;min-height:42px;padding:10px 12px;border:1px solid #d6d0c2;background:#fff;color:#17452F;font:13px 'DM Sans',sans-serif;box-sizing:border-box}
+.customer-manual-consent{grid-column:1/-1;display:flex;align-items:flex-start;gap:9px;color:#526455;font-size:11px;line-height:1.5}
+.customer-manual-consent input{margin-top:2px;accent-color:#17452F}
+.customer-manual-form button{justify-self:start;display:flex;align-items:center;gap:7px;min-height:40px;padding:10px 16px;border:0;background:#17452F;color:#F4F0E6;font-weight:700;cursor:pointer}
+.customer-manual-form button:disabled{opacity:.55;cursor:not-allowed}
+.customer-manual-entry>small{display:block;margin-top:10px;color:#858577;font-size:10px;line-height:1.5}
+.customer-manual-message{margin:12px 0 0;color:#17452F;font-size:12px}
+@media(max-width:650px){.customer-manual-entry{margin:0 3% 14px;padding:16px 14px}.customer-manual-form{grid-template-columns:1fr}.customer-manual-form button{width:100%;justify-content:center}}
