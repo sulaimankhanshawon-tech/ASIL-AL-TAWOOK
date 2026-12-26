@@ -74,7 +74,7 @@ Recommended fresh-project sequence:
 
 1. Review and apply `supabase/schema.sql`.
 2. Apply feature SQL files in dependency order: admin access; branding and storage; table settings; waiter and kitchen/cashier operations; separate staff PINs and role-bound sessions; extras; offers and discounts; customer marketing contacts and WhatsApp opt-in gate; customer order tracking; loyalty and redemption; notifications and push subscriptions.
-3. Apply the security hardening scripts after the functions they protect: `security-revoke-legacy-whatsapp-consent.sql` and `revoke-anon-staff-push-subscription.sql`.
+3. Apply the security hardening scripts after the functions they protect: `security-revoke-legacy-whatsapp-consent.sql`, `revoke-anon-staff-push-subscription.sql` and `kitchen-minimise-customer-phone.sql`.
 4. Review every script and its dependencies against the target project's migration history before applying. Some files use `CREATE OR REPLACE`, policies, or grants and are not a substitute for a verified migration plan.
 5. Configure the `send-order-push` Edge Function and its private secrets separately. The database webhook and function shared secret must match. Do not commit or print secret values.
 6. Create the initial administrator using the approved admin-access setup. Generate separate staff PINs in the QR Codes admin page.
@@ -108,5 +108,7 @@ Before production release, verify:
 A successful deployment is not the same as complete end-to-end browser QA. Record which checks were performed and which remain unverified.
 
 ## Backup and reuse
+
+Release package records are maintained in `docs/RELEASE_MANIFEST.md`; recovery and separate database/storage backup steps are in `docs/DEPLOYMENT_AND_BACKUP.md`. The GitHub branch ZIP is a source archive only, not a complete live-system backup.
 
 For a release backup, include the complete source tree, SQL files, `.env.example`, deployment instructions, master prompt and a release manifest. Exclude `.env.local`, credentials, private keys, live customer data, database dumps containing personal data, and build/cache directories. Keep this project as the independent ASIL AL TAWOOK master; client deployments should be separately configured and must not reuse this restaurant's production data or credentials.
