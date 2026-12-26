@@ -69,7 +69,7 @@ export default function WaiterDashboardPage() {
     setTable(current => Number(current) > configuredCount ? "1" : current);
     setError("");
     setLoading(false);
-  }, []);
+  }, [pin]);
 
   useEffect(() => {
     if (!unlocked) return;
