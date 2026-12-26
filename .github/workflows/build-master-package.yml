@@ -19,7 +19,7 @@ jobs:
           mkdir -p dist
           zip -r dist/ASIL-AL-TAWOOK-MASTER-SOURCE.zip . \
             -x ".git/*" "node_modules/*" ".next/*" ".vercel/*" \
-               "dist/*" "coverage/*" ".env" ".env.*" "!/.env.example"
+               "dist/*" "coverage/*" ".env" ".env.local" ".env.*.local"
           unzip -t dist/ASIL-AL-TAWOOK-MASTER-SOURCE.zip
       - name: Upload master source package
         uses: actions/upload-artifact@v4
