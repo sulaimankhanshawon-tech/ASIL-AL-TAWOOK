@@ -169,7 +169,7 @@ export default function QRCodesPage() {
           <div className="qr-card-rule"/>
           <div className="qr-table-label"><span>{staff.title}</span><b dir="rtl">{staff.ar}</b></div>
           <div className="qr-image-frame"><img src={qrImage} alt={staff.role + " staff QR code"}/></div>
-          <div style={{width:"100%",display:"grid",gap:8,margin:"8px 0",position:"relative",zIndex:2}}>
+          <div className="staff-pin-tools" style={{width:"100%",display:"grid",gap:8,margin:"8px 0",position:"relative",zIndex:2}}>
             <button className="admin-primary" disabled={savingRole===staff.role} onClick={() => void createRolePin(staff.role)}>{savingRole===staff.role ? "Creating…" : rolePins[staff.role] ? "Create new 4-digit PIN" : "Create 4-digit PIN"}</button>
             {rolePins[staff.role] && <div style={{padding:12,background:"#fff",border:"1px solid #D4AF37",borderRadius:8}}>
               <small style={{display:"block",color:"#17452F",fontWeight:700}}>{staff.role.toUpperCase()} PIN — SHARE PRIVATELY</small>
@@ -242,7 +242,7 @@ export default function QRCodesPage() {
         .qr-admin-page .qr-instruction strong{font-size:8pt!important}
         .qr-admin-page .qr-instruction b{font-size:10pt!important}
         .qr-admin-page .qr-card-topline,.qr-admin-page .qr-card-bottom{font-size:5pt!important}
-        .admin-topbar,.admin-welcome,.qr-settings,.qr-footnote,.qr-actions,.qr-admin-page .staff-access-qr{display:none!important}
+        .admin-topbar,.admin-welcome,.qr-settings,.qr-footnote,.qr-actions,.qr-admin-page .staff-pin-tools{display:none!important}
       }
     `}</style>
   </main>;
