@@ -130,9 +130,9 @@ export default function MenuExperience() {
       p_whatsapp_marketing_opt_in: whatsappOffers
     });
     setSending(false);
-    if (submitError || !data?.[0]) { setError("submit"); return; }
+    if (submitError || !data?.[0]) { setError("submit"); setSending(false); return; }
     setConfirmation({number:Number(data[0].order_number),total:Number(data[0].total_sar)});
-    setCart([]); setCartOpen(false);
+    setCart([]); setCartOpen(false); setSending(false);
   }
 
   return <section className="ordering" dir={rtl ? "rtl" : "ltr"}>
