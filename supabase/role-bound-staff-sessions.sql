@@ -93,7 +93,7 @@ declare result jsonb;
 begin
  if not public.staff_session_valid(p_token,'kitchen') then raise exception 'Valid kitchen session required'; end if;
  select coalesce(jsonb_agg(jsonb_build_object('id',o.id,'order_number',o.order_number,'order_type',o.order_type,
- 'table_number',o.table_number,'customer_name',o.customer_name,'customer_phone',o.customer_phone,'notes',o.notes,
+ 'table_number',o.table_number,'customer_name',o.customer_name,'notes',o.notes,
  'status',o.status,'total_sar',o.total_sar,'created_at',o.created_at,
  'items',coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'order_id',i.order_id,'item_name_en',i.item_name_en,
  'item_name_ar',i.item_name_ar,'quantity',i.quantity,
